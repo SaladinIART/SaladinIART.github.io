@@ -1,4 +1,5 @@
 // Salbotics illustrations for the Curiosity section. Colours come from CSS classes in styles.css.
+import { useEffect, useRef, useState } from "react";
 
 // Marker positions along the descent path; order matches edlEvents in spaceCuriosity.js.
 const edlPoints = [
@@ -13,7 +14,7 @@ const edlPoints = [
   [668, 298],
 ];
 
-export function EdlDiagram({ events }) {
+export function EdlDiagram({ events, active = -1, onSelect }) {
   const path = `M20 30 C 140 80, 260 130, 330 170 S 560 270, 668 298`;
   return (
     <svg className="space-svg space-svg-wide" viewBox="0 0 720 340" role="img" aria-labelledby="edl-t edl-d">
@@ -61,15 +62,37 @@ export function EdlDiagram({ events }) {
         <circle cx="0" cy="55" r="3.5" className="svg-wheel" />
         <circle cx="11" cy="55" r="3.5" className="svg-wheel" />
       </g>
-      {/* numbered markers */}
-      {edlPoints.slice(0, events.length).map(([x, y], index) => (
-        <g key={events[index].key}>
-          <circle cx={x} cy={y} r="11" className="svg-marker" />
-          <text x={x} y={y + 4} textAnchor="middle" className="svg-marker-text">
-            {index + 1}
-          </text>
-        </g>
-      ))}
+      {/* numbered markers: buttons when interactive */}
+      {edlPoints.slice(0, events.length).map(([x, y], index) => {
+        const state = index === active ? "is-active" : index < active ? "is-done" : "";
+        return (
+          <g
+            key={events[index].key}
+            className={`svg-marker-group ${state} ${onSelect ? "is-clickable" : ""}`}
+            onClick={onSelect ? () => onSelect(index) : undefined}
+            onKeyDown={
+              onSelect
+                ? (event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      onSelect(index);
+                    }
+                  }
+                : undefined
+            }
+            role={onSelect ? "button" : undefined}
+            tabIndex={onSelect ? 0 : undefined}
+            aria-label={onSelect ? `Stage ${index + 1}: ${events[index].label}` : undefined}
+            aria-pressed={onSelect ? index === active : undefined}
+          >
+            {index === active && <circle cx={x} cy={y} r="18" className="svg-marker-halo" />}
+            <circle cx={x} cy={y} r="11" className="svg-marker" />
+            <text x={x} y={y + 4} textAnchor="middle" className="svg-marker-text">
+              {index + 1}
+            </text>
+          </g>
+        );
+      })}
     </svg>
   );
 }
@@ -121,5 +144,112 @@ export function CommsDiagram() {
       <text x="205" y="58" textAnchor="middle" className="svg-small svg-strong">3 · Forwarded to Earth</text>
       <text x="275" y="160" textAnchor="middle" className="svg-small">radio delay: 3 to 22 minutes each way</text>
     </svg>
+  );
+}
+
+// Click-through explorer for the landing: the diagram above, step controls and a readout of time, height and speed.
+const SPEED_MAX = 5900;
+const speedPct = (v) => (v == null ? null : Math.max(2, (Math.log10(v + 1) / Math.log10(SPEED_MAX + 1)) * 100));
+
+export function EdlExplorer({ events, Refs }) {
+  const [active, setActive] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const timer = useRef(null);
+  const event = events[active];
+  const pct = speedPct(event.v);
+
+  useEffect(() => {
+    if (!playing) return undefined;
+    timer.current = window.setTimeout(() => {
+      if (active >= events.length - 1) setPlaying(false);
+      else setActive(active + 1);
+    }, 3200);
+    return () => window.clearTimeout(timer.current);
+  }, [playing, active, events.length]);
+
+  const go = (index) => {
+    setPlaying(false);
+    setActive(Math.min(events.length - 1, Math.max(0, index)));
+  };
+
+  return (
+    <div
+      className="space-edl"
+      onKeyDown={(e) => {
+        if (e.key === "ArrowRight") go(active + 1);
+        if (e.key === "ArrowLeft") go(active - 1);
+      }}
+    >
+      <div className="space-svg-wrap">
+        <EdlDiagram events={events} active={active} onSelect={go} />
+      </div>
+      <div className="space-edl-controls">
+        <button type="button" onClick={() => go(active - 1)} disabled={active === 0} aria-label="Previous stage">
+          ← Prev
+        </button>
+        <button
+          type="button"
+          className="space-edl-play"
+          onClick={() => {
+            if (!playing && active === events.length - 1) setActive(0);
+            setPlaying(!playing);
+          }}
+          aria-pressed={playing}
+        >
+          {playing ? "Pause" : active === events.length - 1 ? "Replay landing" : "Play landing"}
+        </button>
+        <button type="button" onClick={() => go(active + 1)} disabled={active === events.length - 1} aria-label="Next stage">
+          Next →
+        </button>
+        <input
+          type="range"
+          min="0"
+          max={events.length - 1}
+          value={active}
+          onChange={(e) => go(Number(e.target.value))}
+          aria-label="Landing stage"
+          aria-valuetext={`Stage ${active + 1} of ${events.length}: ${event.label}`}
+        />
+      </div>
+      <div className="space-edl-panel" aria-live="polite">
+        <div className="space-edl-head">
+          <span className="space-edl-step">
+            Stage {active + 1} of {events.length}
+          </span>
+          <h3>{event.label}</h3>
+        </div>
+        <dl className="space-edl-readout">
+          <div>
+            <dt>Time</dt>
+            <dd>{event.time}</dd>
+          </div>
+          <div>
+            <dt>Height</dt>
+            <dd>{event.alt}</dd>
+          </div>
+          <div>
+            <dt>Speed</dt>
+            <dd>{event.speed}</dd>
+          </div>
+        </dl>
+        <div className="space-edl-speed" aria-hidden="true">
+          <span className="space-edl-speed-label">Speed compared with entry (log scale)</span>
+          <span className="space-edl-speed-track">
+            {pct != null ? <span className="space-edl-speed-bar" style={{ width: `${pct.toFixed(1)}%` }} /> : <em>no figure in our sources</em>}
+          </span>
+        </div>
+        <div className="space-edl-text">
+          <p>
+            <strong>What happens: </strong>
+            {event.what}
+          </p>
+          <p className="space-why">
+            <strong>Why: </strong>
+            {event.why}
+            <Refs ids={event.refs} />
+          </p>
+        </div>
+      </div>
+    </div>
   );
 }
