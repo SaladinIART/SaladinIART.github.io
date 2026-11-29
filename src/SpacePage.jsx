@@ -14,6 +14,36 @@ import {
   spaceStats,
   timelineRange,
 } from "./spaceData";
+import {
+  budgets,
+  extraReferences,
+  films,
+  impact,
+  malaysia,
+  malaysiaPhoto,
+  mangalyaan,
+  powerPhoto,
+  roverPhotos,
+  roverPower,
+} from "./spaceExtra";
+import { MomTrajectory, NuclearDiagram, SolarDiagram } from "./SpaceDiagrams";
+
+const allReferences = [...spaceReferences, ...extraReferences];
+
+const toc = [
+  { id: "overview", label: "Overview" },
+  { id: "rovers", label: "Mars rovers" },
+  { id: "power", label: "How rovers get power" },
+  { id: "mars-now", label: "Mars right now" },
+  { id: "mangalyaan", label: "India's Mangalyaan" },
+  { id: "advances", label: "2026's big advances" },
+  { id: "agencies", label: "Space agencies" },
+  { id: "budgets", label: "Budgets" },
+  { id: "malaysia", label: "Malaysia (MYSA)" },
+  { id: "impact", label: "Impact on society" },
+  { id: "films", label: "Films to watch" },
+  { id: "references", label: "References" },
+];
 
 function Refs({ ids }) {
   if (!ids?.length) return null;
@@ -32,8 +62,8 @@ function Refs({ ids }) {
 }
 
 // Loads one photo from NASA's Image and Video Library at view time and credits it. If the API is
-// unreachable the figure is simply left out, so the page never shows a broken image.
-function NasaPhoto({ photo, caption }) {
+// unreachable the figure is left out (or replaced by `fallback`), so the page never shows a broken image.
+function NasaPhoto({ photo, caption, className = "", fallback = null }) {
   const [item, setItem] = useState(null);
 
   useEffect(() => {
@@ -61,9 +91,9 @@ function NasaPhoto({ photo, caption }) {
     };
   }, [photo.query, photo.yearStart]);
 
-  if (!item) return null;
+  if (!item) return fallback;
   return (
-    <figure className="space-photo">
+    <figure className={`space-photo ${className}`}>
       <img
         src={item.src}
         alt={photo.alt}
@@ -87,10 +117,53 @@ function NasaPhoto({ photo, caption }) {
   );
 }
 
-function StatTiles() {
+function Toc() {
+  const [active, setActive] = useState(toc[0].id);
+
+  useEffect(() => {
+    const sections = toc.map((entry) => document.getElementById(entry.id)).filter(Boolean);
+    if (!("IntersectionObserver" in window) || sections.length === 0) return undefined;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((entry) => entry.isIntersecting);
+        if (visible.length) setActive(visible[0].target.id);
+      },
+      { rootMargin: "-20% 0px -70% 0px" },
+    );
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <nav className="space-toc" aria-label="On this page">
+      <p className="space-toc-title">On this page</p>
+      <ol>
+        {toc.map((entry) => (
+          <li key={entry.id}>
+            <a href={`#${entry.id}`} aria-current={active === entry.id ? "true" : undefined}>
+              {entry.label}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
+function Section({ id, label, title, children }) {
+  return (
+    <section id={id} className="space-section" aria-labelledby={`${id}-title`}>
+      <p className="sec-label">{label}</p>
+      <h2 id={`${id}-title`}>{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+function StatTiles({ stats }) {
   return (
     <ul className="space-stats">
-      {spaceStats.map((stat) => (
+      {stats.map((stat) => (
         <li key={stat.label}>
           <strong>{stat.value}</strong>
           <span>
@@ -164,37 +237,77 @@ function RoverTimeline() {
         })}
       </div>
       <p className="space-figure-note">
-        Bars run from landing to last contact, or to today for rovers still working. Sources: Wikipedia “Mars rover”,
-        ESA, DLR.
+        Bars run from landing to last contact, or to today for rovers still working.
         <Refs ids={[5, 16, 18]} />
       </p>
     </figure>
   );
 }
 
+// A small drawn rover for cards whose rover has no NASA photo (planned or non-NASA rovers).
+function RoverSketch({ name }) {
+  return (
+    <figure className="space-photo space-sketch">
+      <svg viewBox="0 0 240 120" role="img" aria-label={`Simple drawing of the ${name} rover`}>
+        <rect x="40" y="38" width="150" height="34" rx="6" className="svg-box" />
+        <rect x="58" y="20" width="114" height="14" rx="3" className="svg-panel" />
+        <line x1="170" y1="38" x2="190" y2="12" className="svg-wire" />
+        <circle cx="194" cy="10" r="6" className="svg-box" />
+        {[60, 115, 170].map((x) => (
+          <g key={x}>
+            <line x1={x} y1="72" x2={x} y2="88" className="svg-wire" />
+            <circle cx={x} cy="96" r="12" className="svg-wheel" />
+          </g>
+        ))}
+        <line x1="10" y1="110" x2="230" y2="110" className="svg-ground" />
+      </svg>
+      <figcaption>
+        <span className="space-credit">Illustration: Salbotics. No public-domain photo of {name} on Mars exists yet.</span>
+      </figcaption>
+    </figure>
+  );
+}
+
 function RoverCards() {
   return (
-    <ul className="space-card-grid">
-      {rovers.map((rover) => (
-        <li className="space-card" key={rover.name}>
-          <span className="space-card-head">
-            <strong>{rover.name}</strong>
-            <span className={`space-chip space-chip-${rover.state}`}>{stateLabel[rover.state]}</span>
-          </span>
-          <span className="space-card-meta">
-            {rover.agency} · {rover.site}
-          </span>
-          <span className="space-card-body">
-            {rover.note}
-            <Refs ids={rover.refs} />
-          </span>
-        </li>
-      ))}
+    <ul className="space-card-grid space-rover-grid">
+      {rovers.map((rover) => {
+        const photoKey = rover.name === "Spirit" || rover.name === "Opportunity" ? "Spirit / Opportunity" : rover.name;
+        const photo = roverPhotos[photoKey];
+        const powerRow = roverPower.rows.find((row) => row.name === photoKey);
+        return (
+          <li className="space-card" key={rover.name}>
+            {photo ? (
+              <NasaPhoto photo={photo} className="space-card-photo" fallback={<RoverSketch name={rover.name} />} />
+            ) : (
+              <RoverSketch name={rover.name} />
+            )}
+            <span className="space-card-head">
+              <strong>{rover.name}</strong>
+              <span className={`space-chip space-chip-${rover.state}`}>{stateLabel[rover.state]}</span>
+            </span>
+            <span className="space-card-meta">
+              {rover.agency} · {rover.site}
+            </span>
+            <span className="space-card-body">
+              {rover.note}
+              <Refs ids={rover.refs} />
+            </span>
+            {powerRow && (
+              <span className={`space-power-tag space-power-${powerRow.source}`}>
+                {powerRow.source === "nuclear" ? "Nuclear" : "Solar"} · {powerRow.mass.toLocaleString()} kg ·{" "}
+                {powerRow.power}
+                <Refs ids={powerRow.refs} />
+              </span>
+            )}
+          </li>
+        );
+      })}
     </ul>
   );
 }
 
-function HorizontalBars({ title, rows, valueOf, labelOf, note, refs }) {
+function HorizontalBars({ title, rows, valueOf, labelOf, note, refs, barClass }) {
   const max = Math.max(...rows.map(valueOf));
   return (
     <figure className="space-figure">
@@ -205,7 +318,7 @@ function HorizontalBars({ title, rows, valueOf, labelOf, note, refs }) {
             <span className="space-hbar-name">{row.name}</span>
             <span className="space-hbar-track">
               <span
-                className="space-hbar"
+                className={`space-hbar ${barClass ? barClass(row) : ""}`}
                 style={{ width: `${Math.max((valueOf(row) / max) * 100, 0.8).toFixed(2)}%` }}
                 title={`${row.name}: ${labelOf(row)}`}
               />
@@ -214,10 +327,12 @@ function HorizontalBars({ title, rows, valueOf, labelOf, note, refs }) {
           </li>
         ))}
       </ul>
-      <p className="space-figure-note">
-        {note}
-        <Refs ids={refs} />
-      </p>
+      {note && (
+        <p className="space-figure-note">
+          {note}
+          <Refs ids={refs} />
+        </p>
+      )}
     </figure>
   );
 }
@@ -263,138 +378,367 @@ function Roadmap() {
   );
 }
 
+function BudgetTrend({ series }) {
+  const max = Math.max(...series.rows.map((row) => row.value));
+  return (
+    <figure className="space-figure space-trend">
+      <figcaption className="space-figure-title">
+        {series.name} <span className="space-trend-unit">({series.unit})</span>
+        <Refs ids={series.refs} />
+      </figcaption>
+      <ol className="space-columns">
+        {series.rows.map((row) => (
+          <li key={row.year} title={`${series.name} ${row.year}: ${row.value} ${series.unit}${row.note ? `, ${row.note}` : ""}`}>
+            <span className="space-col-value">{row.value}</span>
+            <span className="space-col-track">
+              <span
+                className={`space-col ${row.projected ? "space-col-projected" : ""}`}
+                style={{ height: `${((row.value / max) * 100).toFixed(1)}%` }}
+              />
+            </span>
+            <span className="space-col-year">{row.year}</span>
+          </li>
+        ))}
+      </ol>
+      {series.rows.some((row) => row.note) && (
+        <p className="space-figure-note">
+          {series.rows
+            .filter((row) => row.note)
+            .map((row) => `${row.year}: ${row.note}`)
+            .join(" · ")}
+        </p>
+      )}
+    </figure>
+  );
+}
+
 export default function SpacePage() {
   return (
     <div id="top" className="space-page">
-      <div className="wrap hero">
-        <p className="kicker">{spaceHero.kicker}</p>
-        <h1>{spaceHero.title}</h1>
-        <p className="sub">{spaceHero.sub}</p>
-        <p className="space-updated">Last checked {spaceMeta.updated}.</p>
-        <StatTiles />
-      </div>
-
-      <section aria-labelledby="space-rovers-title">
-        <div className="wrap">
-          <p className="sec-label">mars rovers</p>
-          <h2 id="space-rovers-title">From a small 1997 pioneer to car-sized labs.</h2>
-          <p className="sec-intro">
-            A rover is a mobile robot geologist. It drives to rocks scientists pick from orbit and Earth-based images,
-            then photographs, zaps, drills or scoops them. Because commands take minutes to arrive, modern rovers
-            plan short drives for themselves and stop if something looks wrong.
-            <Refs ids={[5, 20]} />
-          </p>
-          <RoverTimeline />
-          <RoverCards />
-          <div className="space-two-col">
-            <HorizontalBars
-              title={roverDistance.title}
-              rows={roverDistance.rows}
-              valueOf={(row) => row.value}
-              labelOf={(row) => `${row.value} km`}
-              note={roverDistance.note}
-              refs={[5, 6]}
-            />
-            <HorizontalBars
-              title={signalDelay.title}
-              rows={signalDelay.rows}
-              valueOf={(row) => row.seconds}
-              labelOf={(row) => row.label}
-              note={signalDelay.note}
-              refs={[20, 21]}
-            />
+      <div className="space-layout">
+        <aside className="space-aside">
+          <Toc />
+        </aside>
+        <div className="space-main">
+          <div id="overview" className="space-hero hero">
+            <div className="space-split">
+              <div>
+                <p className="kicker">{spaceHero.kicker}</p>
+                <h1>{spaceHero.title}</h1>
+                <p className="sub">{spaceHero.sub}</p>
+                <p className="space-updated">Last checked {spaceMeta.updated}.</p>
+              </div>
+              <NasaPhoto photo={spacePhotos.moon} caption="Earth from Orion during Artemis II, April 2026." />
+            </div>
+            <StatTiles stats={spaceStats} />
           </div>
-          <NasaPhoto photo={spacePhotos.mars} caption="Perseverance on Mars." />
-        </div>
-      </section>
 
-      <section aria-labelledby="space-mars-now-title">
-        <div className="wrap">
-          <p className="sec-label">{marsNow.label}</p>
-          <h2 id="space-mars-now-title">{marsNow.title}</h2>
-          <div className="sec-intro">
-            {marsNow.paragraphs.map((paragraph) => (
-              <p key={paragraph.text}>
-                {paragraph.text}
-                <Refs ids={paragraph.refs} />
+          <Section id="rovers" label="mars rovers" title="From a small 1997 pioneer to car-sized labs.">
+            <p className="sec-intro">
+              A rover is a mobile robot geologist. It drives to rocks scientists pick from orbit and Earth-based
+              images, then photographs, zaps, drills or scoops them. Because commands take minutes to arrive, modern
+              rovers plan short drives for themselves and stop if something looks wrong.
+              <Refs ids={[5, 20]} />
+            </p>
+            <RoverTimeline />
+            <RoverCards />
+            <div className="space-two-col">
+              <HorizontalBars
+                title="Rover mass (kg)"
+                rows={roverPower.rows}
+                valueOf={(row) => row.mass}
+                labelOf={(row) => `${row.mass.toLocaleString()} kg`}
+                barClass={(row) => (row.source === "nuclear" ? "space-hbar-nuclear" : "")}
+                note="Darker bars are nuclear-powered. The two heaviest rovers are the two that use nuclear power."
+                refs={[23, 24, 25, 27, 28, 29]}
+              />
+              <HorizontalBars
+                title={roverDistance.title}
+                rows={roverDistance.rows}
+                valueOf={(row) => row.value}
+                labelOf={(row) => `${row.value} km`}
+                note={roverDistance.note}
+                refs={[5, 6]}
+              />
+            </div>
+          </Section>
+
+          <Section id="power" label={roverPower.label} title={roverPower.title}>
+            <div className="space-split">
+              <p className="sec-intro">{roverPower.intro}</p>
+              <NasaPhoto photo={powerPhoto} caption="The MMRTG power source for Perseverance." />
+            </div>
+            <div className="space-two-col space-diagrams">
+              <figure className="space-figure">
+                <figcaption className="space-figure-title">{roverPower.solar.title}</figcaption>
+                <div className="space-svg-wrap">
+                  <SolarDiagram />
+                </div>
+                <ul className="space-bullets">
+                  {roverPower.solar.points.map((point) => (
+                    <li key={point}>{point}</li>
+                  ))}
+                </ul>
+                <p className="space-figure-note">
+                  Sources
+                  <Refs ids={roverPower.solar.refs} />
+                </p>
+              </figure>
+              <figure className="space-figure">
+                <figcaption className="space-figure-title">{roverPower.nuclear.title}</figcaption>
+                <div className="space-svg-wrap">
+                  <NuclearDiagram />
+                </div>
+                <ul className="space-bullets">
+                  {roverPower.nuclear.points.map((point) => (
+                    <li key={point}>{point}</li>
+                  ))}
+                </ul>
+                <p className="space-figure-note">
+                  Sources
+                  <Refs ids={roverPower.nuclear.refs} />
+                </p>
+              </figure>
+            </div>
+            <p className="space-callout">
+              {roverPower.heaters}
+              <Refs ids={roverPower.heatersRefs} />
+            </p>
+          </Section>
+
+          <Section id="mars-now" label={marsNow.label} title={marsNow.title}>
+            <div className="space-split">
+              <div className="sec-intro">
+                {marsNow.paragraphs.map((paragraph) => (
+                  <p key={paragraph.text}>
+                    {paragraph.text}
+                    <Refs ids={paragraph.refs} />
+                  </p>
+                ))}
+              </div>
+              <div className="space-stack">
+                <NasaPhoto photo={spacePhotos.mars} caption="Perseverance in Jezero crater." />
+                <HorizontalBars
+                  title={signalDelay.title}
+                  rows={signalDelay.rows}
+                  valueOf={(row) => row.seconds}
+                  labelOf={(row) => row.label}
+                  note={signalDelay.note}
+                  refs={[20, 21]}
+                />
+              </div>
+            </div>
+          </Section>
+
+          <Section id="mangalyaan" label={mangalyaan.label} title={mangalyaan.title}>
+            <p className="sec-intro">
+              {mangalyaan.intro}
+              <Refs ids={mangalyaan.refs} />
+            </p>
+            <figure className="space-figure">
+              <figcaption className="space-figure-title">The route: climb around Earth, then coast to Mars</figcaption>
+              <div className="space-svg-wrap">
+                <MomTrajectory />
+              </div>
+              <p className="space-figure-note">
+                Not to scale. Illustration: Salbotics, from ISRO and Wikipedia mission data.
+                <Refs ids={mangalyaan.refs} />
               </p>
-            ))}
-          </div>
-          <NasaPhoto photo={spacePhotos.curiosity} caption="Curiosity on Mount Sharp, Gale crater." />
-        </div>
-      </section>
+            </figure>
+            <div className="space-split">
+              <ol className="space-steps">
+                {mangalyaan.steps.map((step) => (
+                  <li key={step.title}>
+                    <strong>{step.title}</strong>
+                    <span>{step.body}</span>
+                  </li>
+                ))}
+              </ol>
+              <div className="space-stack">
+                <StatTiles stats={mangalyaan.facts.map((fact) => ({ ...fact, refs: mangalyaan.refs }))} />
+                <p className="space-callout">
+                  {mangalyaan.after}
+                  <Refs ids={mangalyaan.refs} />
+                </p>
+              </div>
+            </div>
+          </Section>
 
-      <section aria-labelledby="space-advances-title">
-        <div className="wrap">
-          <p className="sec-label">{advances.label}</p>
-          <h2 id="space-advances-title">{advances.title}</h2>
-          <NasaPhoto photo={spacePhotos.artemis} caption="Artemis II lifts off, 1 April 2026." />
-          <ol className="space-advances">
-            {advances.items.map((item) => (
-              <li key={item.title}>
-                <span className="lab-tag">{item.tag}</span>
-                <h3>{item.title}</h3>
-                <p>
-                  {item.body}
+          <Section id="advances" label={advances.label} title={advances.title}>
+            <div className="space-split space-split-wide">
+              <ol className="space-advances">
+                {advances.items.map((item) => (
+                  <li key={item.title}>
+                    <span className="lab-tag">{item.tag}</span>
+                    <h3>{item.title}</h3>
+                    <p>
+                      {item.body}
+                      <Refs ids={item.refs} />
+                    </p>
+                    <p className="space-why">
+                      <strong>Why it matters:</strong> {item.why}
+                    </p>
+                  </li>
+                ))}
+              </ol>
+              <div className="space-stack space-sticky">
+                <NasaPhoto photo={spacePhotos.artemis} caption="Artemis II lifts off, 1 April 2026." />
+                <NasaPhoto photo={spacePhotos.curiosity} caption="Curiosity on Mount Sharp, Gale crater." />
+              </div>
+            </div>
+          </Section>
+
+          <Section id="agencies" label="space agencies" title="Where each major agency is now.">
+            <p className="sec-intro">
+              Five big government agencies run most deep-space exploration, with private companies such as SpaceX
+              building more of the rockets and landers they use. Malaysia's MYSA is smaller and focused on satellites,
+              law and a future launch site.
+            </p>
+            <Roadmap />
+            <ul className="space-card-grid space-agency-grid">
+              {agencies.map((agency) => (
+                <li className="space-card" key={agency.name}>
+                  <span className="space-card-head">
+                    <strong>{agency.name}</strong>
+                    <span className="space-card-meta">{agency.country}</span>
+                  </span>
+                  <span className="space-card-body">
+                    {agency.now}
+                    <Refs ids={agency.refs} />
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </Section>
+
+          <Section id="budgets" label={budgets.label} title={budgets.title}>
+            <p className="sec-intro">{budgets.intro}</p>
+            <div className="space-split">
+              <HorizontalBars
+                title="Latest yearly space budget, US$ billion"
+                rows={budgets.latest}
+                valueOf={(row) => row.usd}
+                labelOf={(row) => row.label}
+                note="NASA FY2026 enacted; China 2024 estimate (no official figure); ESA 2026; Japan FY2026 whole-government; ISRO 2026-27 budget estimate. MYSA has no published total."
+                refs={budgets.latest.flatMap((row) => row.refs)}
+              />
+              <div className="space-figure">
+                <p className="space-figure-title">What the numbers mean</p>
+                <ul className="space-bullets">
+                  {budgets.latest.map((row) => (
+                    <li key={row.name}>
+                      <strong>{row.name}:</strong> {row.note}
+                      <Refs ids={row.refs} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+            <div className="space-three-col">
+              {budgets.trends.map((series) => (
+                <BudgetTrend series={series} key={series.name} />
+              ))}
+            </div>
+            <p className="space-figure-note">Striped columns are requests or budget estimates, not money spent.</p>
+            <h3 className="space-subhead">Outlook</h3>
+            <ul className="space-bullets space-outlook">
+              {budgets.outlook.map((item) => (
+                <li key={item.text}>
+                  {item.text}
                   <Refs ids={item.refs} />
-                </p>
-                <p className="space-why">
-                  <strong>Why it matters:</strong> {item.why}
-                </p>
-              </li>
-            ))}
-          </ol>
-          <NasaPhoto photo={spacePhotos.moon} caption="The view from Orion during Artemis II." />
-        </div>
-      </section>
+                </li>
+              ))}
+            </ul>
+          </Section>
 
-      <section aria-labelledby="space-agencies-title">
-        <div className="wrap">
-          <p className="sec-label">space agencies</p>
-          <h2 id="space-agencies-title">Where each major agency is now.</h2>
-          <p className="sec-intro">
-            Five government agencies run most deep-space exploration, with private companies such as SpaceX building
-            more of the rockets and landers they use.
-          </p>
-          <Roadmap />
-          <ul className="space-card-grid space-agency-grid">
-            {agencies.map((agency) => (
-              <li className="space-card" key={agency.name}>
-                <span className="space-card-head">
-                  <strong>{agency.name}</strong>
-                  <span className="space-card-meta">{agency.country}</span>
-                </span>
-                <span className="space-card-body">
-                  {agency.now}
-                  <Refs ids={agency.refs} />
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+          <Section id="malaysia" label={malaysia.label} title={malaysia.title}>
+            <div className="space-split">
+              <div>
+                <p className="sec-intro">
+                  {malaysia.intro}
+                  <Refs ids={[37]} />
+                </p>
+                <ol className="space-mini-timeline">
+                  {malaysia.timeline.map((entry) => (
+                    <li key={entry.text}>
+                      <span className="space-mini-year">{entry.year}</span>
+                      <span>
+                        {entry.text}
+                        <Refs ids={entry.refs} />
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+              <div className="space-stack">
+                <NasaPhoto photo={malaysiaPhoto} caption="Kuala Lumpur at night, seen from the International Space Station." />
+                <p className="space-callout">
+                  {malaysia.goals}
+                  <Refs ids={malaysia.goalsRefs} />
+                </p>
+              </div>
+            </div>
+          </Section>
 
-      <section aria-labelledby="space-refs-title">
-        <div className="wrap">
-          <p className="sec-label">sources</p>
-          <h2 id="space-refs-title">References.</h2>
-          <p className="sec-intro">
-            Facts were checked against these pages on {spaceMeta.updated}. Space plans change often, so treat future
-            dates as targets, not promises. Photos are loaded from NASA's public image library and credited under each
-            one.
-          </p>
-          <ol className="space-reference-list">
-            {spaceReferences.map((ref) => (
-              <li id={`ref-${ref.id}`} key={ref.id}>
-                <a href={ref.href} rel="noopener noreferrer">
-                  {ref.title}
-                </a>{" "}
-                <span>· {ref.publisher}</span>
-              </li>
-            ))}
-          </ol>
+          <Section id="impact" label={impact.label} title={impact.title}>
+            <StatTiles stats={impact.stats} />
+            <ul className="space-card-grid">
+              {impact.items.map((item) => (
+                <li className="space-card" key={item.title}>
+                  <strong className="space-card-title">{item.title}</strong>
+                  <span className="space-card-body">
+                    {item.body}
+                    <Refs ids={item.refs} />
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </Section>
+
+          <Section id="films" label={films.label} title={films.title}>
+            <p className="sec-intro">{films.intro}</p>
+            <div className="space-three-col">
+              {films.groups.map((group) => (
+                <div key={group.name}>
+                  <h3 className="space-subhead">{group.name}</h3>
+                  <ul className="space-film-list">
+                    {group.items.map((film) => (
+                      <li key={film.title}>
+                        <a href={film.href} rel="noopener noreferrer">
+                          {film.title}
+                        </a>{" "}
+                        <span className="space-film-meta">
+                          ({film.year}, {film.by})
+                        </span>
+                        <span className="space-film-about">{film.about}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+            <p className="space-figure-note">Titles link to their Wikipedia pages.</p>
+          </Section>
+
+          <Section id="references" label="sources" title="References.">
+            <p className="sec-intro">
+              Facts were checked against these pages on {spaceMeta.updated}. Space plans change often, so treat future
+              dates as targets, not promises. Photos are loaded from NASA's public image library and credited under
+              each one. Diagrams and rover sketches are Salbotics illustrations.
+            </p>
+            <ol className="space-reference-list">
+              {allReferences.map((ref) => (
+                <li id={`ref-${ref.id}`} key={ref.id} value={ref.id}>
+                  <a href={ref.href} rel="noopener noreferrer">
+                    {ref.title}
+                  </a>{" "}
+                  <span>· {ref.publisher}</span>
+                </li>
+              ))}
+            </ol>
+          </Section>
         </div>
-      </section>
+      </div>
     </div>
   );
 }

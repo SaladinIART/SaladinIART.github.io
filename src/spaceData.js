@@ -4,8 +4,8 @@
 export const spaceMeta = {
   title: "Space Exploration in 2026 | Salbotics",
   description:
-    "Where space exploration stands at the end of 2026: Mars rovers, the Artemis II Moon flight, Starship, " +
-    "asteroid and Mars-moon missions, and what NASA, CNSA, ESA, JAXA and ISRO are doing now, with sources.",
+    "Where space exploration stands at the end of 2026: Mars rovers and how they are powered, Artemis II, " +
+    "Mangalyaan, agency budgets, Malaysia's MYSA, the impact on society, and films to watch, with sources.",
   updated: "29 November 2026",
 };
 
@@ -312,6 +312,18 @@ export const agencies = [
       { year: 2028.2, label: "Chandrayaan-4" },
     ],
     refs: [10, 11, 22],
+  },
+  {
+    name: "MYSA",
+    country: "Malaysia",
+    now:
+      "Malaysia's space law (Act 834) took full effect in January 2025. MYSA is preparing a national remote " +
+      "sensing satellite for 2028 and studying sites for a rocket launch pad by 2029.",
+    milestones: [
+      { year: 2028.3, label: "Remote sensing satellite" },
+      { year: 2029.4, label: "Launch pad target" },
+    ],
+    refs: [39, 41, 42],
   },
 ];
 
