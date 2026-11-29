@@ -29,25 +29,49 @@ import {
 } from "./spaceExtra";
 import { MomTrajectory, NuclearDiagram, SolarDiagram } from "./SpaceDiagrams";
 import { curiosityChallenges, curiosityOps, curiosityReferences, curiositySop, edlEvents } from "./spaceCuriosity";
-import { CommsDiagram, EdlDiagram } from "./CuriosityDiagrams";
+import { CommsDiagram, EdlExplorer } from "./CuriosityDiagrams";
+import {
+  aiOps,
+  artemis,
+  atlas,
+  china,
+  firstSteps,
+  glossary,
+  guideReferences,
+  learnNext,
+  logistics,
+  missionClock,
+  rockScience,
+  staysOnMars,
+} from "./spaceGuide";
 
-const allReferences = [...spaceReferences, ...extraReferences, ...curiosityReferences];
+const allReferences = [...spaceReferences, ...extraReferences, ...curiosityReferences, ...guideReferences];
 
 const toc = [
   { id: "overview", label: "Overview" },
+  { id: "first-steps", label: "From Sputnik to Sojourner" },
   { id: "rovers", label: "Mars rovers" },
   { id: "power", label: "How rovers get power" },
   { id: "mars-now", label: "Mars right now" },
+  { id: "mission-clock", label: "The Mars mission clock" },
   { id: "curiosity", label: "Curiosity: launch to landing" },
   { id: "curiosity-ops", label: "Curiosity at work" },
   { id: "challenges", label: "Engineering challenges" },
+  { id: "stays-on-mars", label: "What stays on Mars" },
   { id: "mangalyaan", label: "India's Mangalyaan" },
   { id: "advances", label: "2026's big advances" },
+  { id: "artemis", label: "Artemis and the Moon" },
+  { id: "logistics", label: "How SpaceX changed logistics" },
+  { id: "ai-ops", label: "AI in space operations" },
   { id: "agencies", label: "Space agencies" },
+  { id: "china", label: "China's programme" },
+  { id: "atlas", label: "Space agency atlas" },
   { id: "budgets", label: "Budgets" },
   { id: "malaysia", label: "Malaysia (MYSA)" },
   { id: "impact", label: "Impact on society" },
   { id: "films", label: "Films to watch" },
+  { id: "learn-next", label: "What to learn next" },
+  { id: "glossary", label: "Glossary" },
   { id: "references", label: "References" },
 ];
 
@@ -462,6 +486,84 @@ function BudgetTrend({ series }) {
   );
 }
 
+function OrbitSketch() {
+  return (
+    <svg className="space-svg space-svg-small" viewBox="0 0 320 200" role="img" aria-labelledby="orbit-t orbit-d">
+      <title id="orbit-t">Why an orbit works</title>
+      <desc id="orbit-d">
+        A ball thrown slowly falls to the ground nearby. Thrown faster it lands further away. At orbital speed the ground
+        curves away as fast as it falls, so it keeps going around Earth.
+      </desc>
+      <circle cx="160" cy="260" r="150" className="svg-earth" />
+      <circle cx="160" cy="260" r="190" className="svg-orbit svg-orbit-last" />
+      <path d="M160 70 Q 190 72 205 117" className="svg-ray svg-nofill" />
+      <path d="M160 70 Q 240 75 262 150" className="svg-ray svg-nofill" />
+      <circle cx="160" cy="70" r="6" className="svg-marker" />
+      <text x="150" y="88" textAnchor="end" className="svg-small svg-strong">launch point</text>
+      {[
+        [207, 104, "1"],
+        [268, 138, "2"],
+        [304, 128, "3"],
+      ].map(([x, y, n]) => (
+        <g key={n}>
+          <circle cx={x} cy={y} r="8" className="svg-marker" />
+          <text x={x} y={y + 3.5} textAnchor="middle" className="svg-marker-text">
+            {n}
+          </text>
+        </g>
+      ))}
+      <text x="6" y="18" className="svg-small">1 · too slow: falls back nearby</text>
+      <text x="6" y="33" className="svg-small">2 · faster: lands further away</text>
+      <text x="6" y="48" className="svg-small svg-strong">3 · orbital speed: keeps falling</text>
+      <text x="6" y="61" className="svg-small svg-strong">{"    "}all the way round Earth</text>
+    </svg>
+  );
+}
+
+function EnergyBudget({ budget }) {
+  const scale = 150;
+  return (
+    <figure className="space-figure">
+      <figcaption className="space-figure-title">{budget.title}</figcaption>
+      <div className="space-budget">
+        {budget.plans.map((plan) => {
+          const total = plan.parts.reduce((sum, part) => sum + part.wh, 0);
+          return (
+            <div className="space-budget-row" key={plan.name}>
+              <span className="space-budget-name">
+                {plan.name} <em>{total} Wh</em>
+              </span>
+              <span className="space-budget-track">
+                {plan.parts.map((part) => (
+                  <span
+                    key={part.label}
+                    className={`space-budget-part space-budget-${part.kind || "use"}`}
+                    style={{ width: `${((part.wh / scale) * 100).toFixed(2)}%` }}
+                    title={`${part.label}: ${part.wh} Wh`}
+                  >
+                    {part.wh}
+                  </span>
+                ))}
+                <span className="space-budget-limit" style={{ left: `${((budget.capacity / scale) * 100).toFixed(2)}%` }}>
+                  <span>{budget.capacity} Wh available</span>
+                </span>
+              </span>
+              <span className="space-budget-legend">
+                {plan.parts.map((part, i) => (
+                  <span key={part.label}>
+                    <i className={`space-budget-${part.kind || "use"}`} /> {part.label} {part.wh} Wh{i < plan.parts.length - 1 ? " +" : ""}
+                  </span>
+                ))}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+      <p className="space-figure-note">{budget.question}</p>
+    </figure>
+  );
+}
+
 export default function SpacePage() {
   return (
     <div id="top" className="space-page">
@@ -483,6 +585,43 @@ export default function SpacePage() {
             <StatTiles stats={spaceStats} />
           </div>
 
+          <Section id="first-steps" label={firstSteps.label} title={firstSteps.title}>
+            <p className="sec-intro">{firstSteps.intro}</p>
+            <div className="space-split">
+              <ol className="space-mini-timeline">
+                {firstSteps.moments.map((moment) => (
+                  <li key={moment.title}>
+                    <span className="space-mini-year">{moment.year}</span>
+                    <span>
+                      <strong className="space-mini-title">{moment.title}</strong> {moment.body}
+                      <Refs ids={moment.refs} />
+                    </span>
+                  </li>
+                ))}
+              </ol>
+              <div className="space-stack">
+                <figure className="space-figure">
+                  <figcaption className="space-figure-title">Why a satellite does not fall down</figcaption>
+                  <div className="space-svg-wrap">
+                    <OrbitSketch />
+                  </div>
+                  <p className="space-figure-note">
+                    {firstSteps.orbitNote}
+                    <Refs ids={firstSteps.orbitRefs} />
+                  </p>
+                </figure>
+                <ul className="space-type-grid">
+                  {firstSteps.missionTypes.map((type) => (
+                    <li key={type.name}>
+                      <strong>{type.name}</strong>
+                      <span>{type.body}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </Section>
+
           <Section id="rovers" label="mars rovers" title="From a small 1997 pioneer to car-sized labs.">
             <p className="sec-intro">
               A rover is a mobile robot geologist. It drives to rocks scientists pick from orbit and Earth-based
@@ -492,6 +631,19 @@ export default function SpacePage() {
             </p>
             <RoverTimeline />
             <RoverCards />
+            <h3 className="space-subhead">{rockScience.title}</h3>
+            <ul className="space-card-grid space-rock-grid">
+              {rockScience.items.map((item) => (
+                <li className="space-card" key={item.rover}>
+                  <span className="space-card-meta">{item.rover}</span>
+                  <strong className="space-card-title">{item.question}</strong>
+                  <span className="space-card-body">
+                    {item.body}
+                    <Refs ids={item.refs} />
+                  </span>
+                </li>
+              ))}
+            </ul>
             <div className="space-two-col">
               <HorizontalBars
                 title="Rover mass (kg)"
@@ -580,6 +732,26 @@ export default function SpacePage() {
             </div>
           </Section>
 
+          <Section id="mission-clock" label={missionClock.label} title={missionClock.title}>
+            <p className="sec-intro">{missionClock.intro}</p>
+            <ol className="space-chain space-chain-4">
+              {missionClock.stages.map((stage) => (
+                <li key={stage.title}>
+                  <strong>{stage.title}</strong>
+                  <em className="space-chain-time">{stage.time}</em>
+                  <span>
+                    {stage.body}
+                    <Refs ids={stage.refs} />
+                  </span>
+                </li>
+              ))}
+            </ol>
+            <p className="space-callout">
+              {missionClock.note}
+              <Refs ids={missionClock.noteRefs} />
+            </p>
+          </Section>
+
           <Section id="curiosity" label={curiositySop.label} title={curiositySop.title}>
             <p className="sec-intro">
               {curiositySop.intro}
@@ -606,17 +778,10 @@ export default function SpacePage() {
             </ol>
             <figure className="space-figure">
               <figcaption className="space-figure-title">Entry, descent and landing: the "seven minutes of terror"</figcaption>
-              <div className="space-svg-wrap">
-                <EdlDiagram events={edlEvents} />
-              </div>
-              <ol className="space-edl-list">
-                {edlEvents.map((event) => (
-                  <li key={event.key}>
-                    <strong>{event.label}</strong> <span>{event.detail}</span>
-                    <Refs ids={event.refs} />
-                  </li>
-                ))}
-              </ol>
+              <p className="space-figure-note space-edl-hint">
+                Tap a numbered stage, use the slider or arrow keys, or press Play to step through the landing.
+              </p>
+              <EdlExplorer events={edlEvents} Refs={Refs} />
               <p className="space-figure-note">
                 Not to scale; heights and timings are approximate. Illustration: Salbotics, from the sources listed.
               </p>
@@ -708,6 +873,20 @@ export default function SpacePage() {
             </ul>
           </Section>
 
+          <Section id="stays-on-mars" label={staysOnMars.label} title={staysOnMars.title}>
+            <ul className="space-card-grid space-rock-grid">
+              {staysOnMars.items.map((item) => (
+                <li className="space-card" key={item.title}>
+                  <strong className="space-card-title">{item.title}</strong>
+                  <span className="space-card-body">
+                    {item.body}
+                    <Refs ids={item.refs} />
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </Section>
+
           <Section id="mangalyaan" label={mangalyaan.label} title={mangalyaan.title}>
             <p className="sec-intro">
               {mangalyaan.intro}
@@ -767,6 +946,61 @@ export default function SpacePage() {
             </div>
           </Section>
 
+          <Section id="artemis" label={artemis.label} title={artemis.title}>
+            <p className="sec-intro">
+              {artemis.intro}
+              <Refs ids={artemis.introRefs} />
+            </p>
+            <ol className="space-phases space-artemis">
+              {artemis.steps.map((step) => (
+                <li key={step.name} className={`space-phase space-phase-${step.state}`}>
+                  <span className={`space-chip space-chip-${step.state === "done" ? "active" : "planned"}`}>
+                    {step.state === "done" ? "Flown" : "Planned"}
+                  </span>
+                  <strong>{step.name}</strong>
+                  <span className="space-card-body">
+                    {step.body}
+                    <Refs ids={step.refs} />
+                  </span>
+                </li>
+              ))}
+            </ol>
+            <p className="space-callout">
+              {artemis.robots}
+              <Refs ids={artemis.robotsRefs} />
+            </p>
+          </Section>
+
+          <Section id="logistics" label={logistics.label} title={logistics.title}>
+            <ul className="space-card-grid space-rock-grid">
+              {logistics.items.map((item) => (
+                <li className="space-card" key={item.title}>
+                  <strong className="space-card-title">{item.title}</strong>
+                  <span className="space-card-body">
+                    {item.body}
+                    <Refs ids={item.refs} />
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p className="space-callout">{logistics.takeaway}</p>
+          </Section>
+
+          <Section id="ai-ops" label={aiOps.label} title={aiOps.title}>
+            <ul className="space-card-grid space-rock-grid">
+              {aiOps.items.map((item) => (
+                <li className="space-card" key={item.title}>
+                  <span className="lab-tag space-tag">{item.tag}</span>
+                  <strong className="space-card-title">{item.title}</strong>
+                  <span className="space-card-body">
+                    {item.body}
+                    <Refs ids={item.refs} />
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </Section>
+
           <Section id="agencies" label="space agencies" title="Where each major agency is now.">
             <p className="sec-intro">
               Five big government agencies run most deep-space exploration, with private companies such as SpaceX
@@ -788,6 +1022,52 @@ export default function SpacePage() {
                 </li>
               ))}
             </ul>
+          </Section>
+
+          <Section id="china" label={china.label} title={china.title}>
+            <ol className="space-mini-timeline space-mini-wide">
+              {china.items.map((item) => (
+                <li key={item.title}>
+                  <span className="space-mini-year">CN</span>
+                  <span>
+                    <strong className="space-mini-title">{item.title}.</strong> {item.body}
+                    <Refs ids={item.refs} />
+                  </span>
+                </li>
+              ))}
+            </ol>
+            <p className="space-callout">
+              {china.note}
+              <Refs ids={china.noteRefs} />
+            </p>
+          </Section>
+
+          <Section id="atlas" label={atlas.label} title={atlas.title}>
+            <p className="sec-intro">{atlas.intro}</p>
+            {atlas.regions.map((region) => (
+              <div key={region.name} className="space-atlas-region">
+                <h3 className="space-subhead">{region.name}</h3>
+                <ul className="space-card-grid space-atlas-grid">
+                  {region.agencies.map((agency) => (
+                    <li className="space-card" key={agency.code}>
+                      <span className="space-card-head">
+                        <strong>{agency.code}</strong>
+                        <span className="space-card-meta">{agency.country}</span>
+                      </span>
+                      <span className="space-chip space-atlas-area">{agency.area}</span>
+                      <span className="space-card-body">
+                        <span className="space-atlas-when">{agency.when}.</span> {agency.what}
+                      </span>
+                      <span className="space-why">
+                        {agency.why}
+                        <Refs ids={agency.refs} />
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+            <p className="space-callout">{atlas.tip}</p>
           </Section>
 
           <Section id="budgets" label={budgets.label} title={budgets.title}>
@@ -897,6 +1177,47 @@ export default function SpacePage() {
               ))}
             </div>
             <p className="space-figure-note">Titles link to their Wikipedia pages.</p>
+          </Section>
+
+          <Section id="learn-next" label={learnNext.label} title={learnNext.title}>
+            <div className="space-split">
+              <ol className="space-steps">
+                {learnNext.steps.map((step) => (
+                  <li key={step.title}>
+                    <strong>{step.title}</strong>
+                    <span>
+                      {step.body}
+                      <Refs ids={step.refs} />
+                    </span>
+                  </li>
+                ))}
+              </ol>
+              <EnergyBudget budget={learnNext.budget} />
+            </div>
+          </Section>
+
+          <Section id="glossary" label={glossary.label} title={glossary.title}>
+            <div className="space-glossary">
+              {glossary.groups.map((group) => (
+                <div key={group.letters}>
+                  <h3 className="space-subhead">{group.letters}</h3>
+                  <dl>
+                    {group.terms.map(([term, meaning, anchor]) => (
+                      <div key={term}>
+                        <dt>{term}</dt>
+                        <dd>
+                          {meaning} <a href={`#${anchor}`}>See section</a>
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              ))}
+            </div>
+            <p className="space-figure-note">
+              {glossary.more}
+              <Refs ids={glossary.moreRefs} />
+            </p>
           </Section>
 
           <Section id="references" label="sources" title="References.">

@@ -275,15 +275,15 @@ export const agencies = [
     name: "ESA",
     country: "Europe",
     now:
-      "Hera reaches the Didymos asteroid pair in December 2026, and BepiColombo, built with JAXA, was due to " +
+      "Hera reached the Didymos asteroid pair and on 25 November 2026 sent close-ups of the crater DART left, and BepiColombo, built with JAXA, was due to " +
       "enter orbit around Mercury in November 2026. The Rosalind Franklin Mars rover now has a 2028 launch " +
       "with NASA help, after Europe ended its partnership with Russia.",
     milestones: [
-      { year: 2026.9, label: "Hera at Didymos" },
+      { year: 2026.9, label: "Hera at Didymos", done: true },
       { year: 2028.5, label: "Rosalind Franklin launch" },
       { year: 2030.5, label: "Rover lands on Mars" },
     ],
-    refs: [15, 16, 22],
+    refs: [15, 16, 22, 113],
   },
   {
     name: "JAXA",
