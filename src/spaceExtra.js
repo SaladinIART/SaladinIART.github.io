@@ -330,12 +330,41 @@ export const extraReferences = [
 ];
 
 // Extra photos from NASA's Image and Video Library, matched by search at view time.
+// NASA's own rovers use NASA photos (no other agency photographed them). Everything else comes from
+// Wikimedia Commons with its author and licence shown under the photo.
 export const roverPhotos = {
   Sojourner: { query: "Sojourner rover Pathfinder", yearStart: 1997, alt: "NASA's Sojourner rover on Mars" },
   "Spirit / Opportunity": { query: "Mars Exploration Rover artist concept", yearStart: 2003, alt: "Artist's view of a NASA Mars Exploration Rover" },
   Curiosity: { query: "Curiosity rover selfie Mount Sharp", yearStart: 2015, alt: "NASA's Curiosity rover on Mars" },
   Perseverance: { query: "Perseverance selfie", yearStart: 2021, alt: "NASA's Perseverance rover on Mars" },
-  Zhurong: { query: "Zhurong HiRISE", yearStart: 2021, alt: "China's Zhurong rover seen from orbit by NASA's HiRISE camera" },
+  Zhurong: {
+    commons: "Zhurong rover 3x2 crop.png",
+    credit: "CNSA / China News Service (中国新闻网)",
+    alt: "China's Zhurong rover on Mars, from a selfie taken with a remote camera",
+  },
+  "Rosalind Franklin": {
+    commons: "Rosalind Franklin rover 2024.jpg",
+    credit: "Mike Peel (mikepeel.net)",
+    alt: "ESA's Rosalind Franklin rover, photographed in 2024",
+  },
+  IDEFIX: {
+    commons: 'MMX Rover "IDEFIX" side and special wheels.jpg',
+    alt: "Side view of the IDEFIX rover showing its special wheels",
+  },
 };
-export const powerPhoto = { query: "MMRTG Perseverance", yearStart: 2019, alt: "The nuclear power generator for NASA's Perseverance rover" };
-export const malaysiaPhoto = { query: "Kuala Lumpur night ISS", yearStart: 2005, alt: "Kuala Lumpur photographed from the International Space Station" };
+export const powerPhoto = {
+  commons: "Radioisotope thermoelectric generator plutonium pellet.jpg",
+  credit: "Deglr6328 (English Wikipedia)",
+  caption: "A plutonium-238 fuel pellet glowing red-hot from its own decay heat. This heat is what an RTG turns into electricity.",
+  alt: "A small cylinder of plutonium-238 oxide glowing red from its own heat",
+};
+export const malaysiaPhoto = {
+  commons: "Kuala Lumpur mapped at night.jpg",
+  caption: "Kuala Lumpur at night, photographed from the International Space Station by ESA astronaut Thomas Pesquet.",
+  alt: "The lights of Kuala Lumpur at night seen from orbit",
+};
+export const momPhoto = {
+  commons: "Mars Orbiter Mission Spacecraft.jpg",
+  caption: "The Mars Orbiter Mission spacecraft.",
+  alt: "ISRO's Mars Orbiter Mission spacecraft with its solar panel and dish antenna",
+};

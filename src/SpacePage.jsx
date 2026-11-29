@@ -22,6 +22,7 @@ import {
   malaysia,
   malaysiaPhoto,
   mangalyaan,
+  momPhoto,
   powerPhoto,
   roverPhotos,
   roverPower,
@@ -61,37 +62,68 @@ function Refs({ ids }) {
   );
 }
 
-// Loads one photo from NASA's Image and Video Library at view time and credits it. If the API is
-// unreachable the figure is left out (or replaced by `fallback`), so the page never shows a broken image.
-function NasaPhoto({ photo, caption, className = "", fallback = null }) {
+// Fetches one photo's address and credit at view time. Photos marked `commons` come from Wikimedia
+// Commons (ESA, ISRO, CNSA and other open-licence images); the rest come from NASA's Image and Video
+// Library. If the source is unreachable the figure is left out (or replaced by `fallback`), so the page
+// never shows a broken image.
+const stripTags = (html = "") => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+
+async function loadCommons(photo) {
+  const url =
+    "https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo" +
+    "&iiprop=url|extmetadata&iiurlwidth=1280&iiextmetadatafilter=Artist|LicenseShortName|LicenseUrl" +
+    `&titles=${encodeURIComponent(`File:${photo.commons}`)}`;
+  const json = await fetch(url).then((response) => (response.ok ? response.json() : null));
+  const info = Object.values(json?.query?.pages ?? {})[0]?.imageinfo?.[0];
+  if (!info?.thumburl) return null;
+  const meta = info.extmetadata ?? {};
+  return {
+    src: info.thumburl,
+    thumb: info.thumburl,
+    by: photo.credit || stripTags(meta.Artist?.value).slice(0, 90) || "Unknown author",
+    license: stripTags(meta.LicenseShortName?.value),
+    licenseUrl: meta.LicenseUrl?.value,
+    page: info.descriptionurl,
+    via: "Wikimedia Commons",
+  };
+}
+
+async function loadNasa(photo) {
+  const url =
+    "https://images-api.nasa.gov/search?media_type=image&page_size=5" +
+    `&year_start=${photo.yearStart}&q=${encodeURIComponent(photo.query)}`;
+  const json = await fetch(url).then((response) => (response.ok ? response.json() : null));
+  const hit = json?.collection?.items?.find((entry) => entry.links?.[0]?.href && entry.data?.[0]);
+  if (!hit) return null;
+  const data = hit.data[0];
+  return {
+    src: hit.links[0].href.replace("~thumb", "~medium"),
+    thumb: hit.links[0].href,
+    by: `NASA${data.center ? ` / ${data.center}` : ""}, “${data.title}”`,
+    page: `https://images.nasa.gov/details/${encodeURIComponent(data.nasa_id)}`,
+    via: "NASA Image and Video Library",
+  };
+}
+
+function SpacePhoto({ photo, caption, className = "", fallback = null }) {
   const [item, setItem] = useState(null);
+  const key = photo.commons || `${photo.query}|${photo.yearStart}`;
 
   useEffect(() => {
     let cancelled = false;
-    const url =
-      "https://images-api.nasa.gov/search?media_type=image&page_size=5" +
-      `&year_start=${photo.yearStart}&q=${encodeURIComponent(photo.query)}`;
-    fetch(url)
-      .then((response) => (response.ok ? response.json() : null))
-      .then((json) => {
-        const hit = json?.collection?.items?.find((entry) => entry.links?.[0]?.href && entry.data?.[0]);
-        if (!hit || cancelled) return;
-        const data = hit.data[0];
-        setItem({
-          src: hit.links[0].href.replace("~thumb", "~medium"),
-          thumb: hit.links[0].href,
-          title: data.title,
-          center: data.center,
-          page: `https://images.nasa.gov/details/${encodeURIComponent(data.nasa_id)}`,
-        });
+    (photo.commons ? loadCommons(photo) : loadNasa(photo))
+      .then((result) => {
+        if (result && !cancelled) setItem(result);
       })
       .catch(() => {});
     return () => {
       cancelled = true;
     };
-  }, [photo.query, photo.yearStart]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
 
   if (!item) return fallback;
+  const text = caption ?? photo.caption;
   return (
     <figure className={`space-photo ${className}`}>
       <img
@@ -104,11 +136,24 @@ function NasaPhoto({ photo, caption, className = "", fallback = null }) {
         }}
       />
       <figcaption>
-        {caption && <span>{caption} </span>}
+        {text && <span>{text} </span>}
         <span className="space-credit">
-          Image: NASA{item.center ? ` / ${item.center}` : ""}, “{item.title}”, via{" "}
+          Image: {item.by}
+          {item.license && (
+            <>
+              ,{" "}
+              {item.licenseUrl ? (
+                <a href={item.licenseUrl} rel="noopener noreferrer">
+                  {item.license}
+                </a>
+              ) : (
+                item.license
+              )}
+            </>
+          )}
+          , via{" "}
           <a href={item.page} rel="noopener noreferrer">
-            NASA Image and Video Library
+            {item.via}
           </a>
           .
         </span>
@@ -262,7 +307,7 @@ function RoverSketch({ name }) {
         <line x1="10" y1="110" x2="230" y2="110" className="svg-ground" />
       </svg>
       <figcaption>
-        <span className="space-credit">Illustration: Salbotics. No public-domain photo of {name} on Mars exists yet.</span>
+        <span className="space-credit">Illustration: Salbotics.</span>
       </figcaption>
     </figure>
   );
@@ -273,12 +318,12 @@ function RoverCards() {
     <ul className="space-card-grid space-rover-grid">
       {rovers.map((rover) => {
         const photoKey = rover.name === "Spirit" || rover.name === "Opportunity" ? "Spirit / Opportunity" : rover.name;
-        const photo = roverPhotos[photoKey];
+        const photo = roverPhotos[rover.name] || roverPhotos[photoKey];
         const powerRow = roverPower.rows.find((row) => row.name === photoKey);
         return (
           <li className="space-card" key={rover.name}>
             {photo ? (
-              <NasaPhoto photo={photo} className="space-card-photo" fallback={<RoverSketch name={rover.name} />} />
+              <SpacePhoto photo={photo} className="space-card-photo" fallback={<RoverSketch name={rover.name} />} />
             ) : (
               <RoverSketch name={rover.name} />
             )}
@@ -428,7 +473,7 @@ export default function SpacePage() {
                 <p className="sub">{spaceHero.sub}</p>
                 <p className="space-updated">Last checked {spaceMeta.updated}.</p>
               </div>
-              <NasaPhoto photo={spacePhotos.moon} caption="Earth from Orion during Artemis II, April 2026." />
+              <SpacePhoto photo={spacePhotos.hero} />
             </div>
             <StatTiles stats={spaceStats} />
           </div>
@@ -466,7 +511,7 @@ export default function SpacePage() {
           <Section id="power" label={roverPower.label} title={roverPower.title}>
             <div className="space-split">
               <p className="sec-intro">{roverPower.intro}</p>
-              <NasaPhoto photo={powerPhoto} caption="The MMRTG power source for Perseverance." />
+              <SpacePhoto photo={powerPhoto} />
             </div>
             <div className="space-two-col space-diagrams">
               <figure className="space-figure">
@@ -517,7 +562,7 @@ export default function SpacePage() {
                 ))}
               </div>
               <div className="space-stack">
-                <NasaPhoto photo={spacePhotos.mars} caption="Perseverance in Jezero crater." />
+                <SpacePhoto photo={spacePhotos.mars} />
                 <HorizontalBars
                   title={signalDelay.title}
                   rows={signalDelay.rows}
@@ -555,6 +600,7 @@ export default function SpacePage() {
                 ))}
               </ol>
               <div className="space-stack">
+                <SpacePhoto photo={momPhoto} />
                 <StatTiles stats={mangalyaan.facts.map((fact) => ({ ...fact, refs: mangalyaan.refs }))} />
                 <p className="space-callout">
                   {mangalyaan.after}
@@ -582,8 +628,8 @@ export default function SpacePage() {
                 ))}
               </ol>
               <div className="space-stack space-sticky">
-                <NasaPhoto photo={spacePhotos.artemis} caption="Artemis II lifts off, 1 April 2026." />
-                <NasaPhoto photo={spacePhotos.curiosity} caption="Curiosity on Mount Sharp, Gale crater." />
+                <SpacePhoto photo={spacePhotos.hera} />
+                <SpacePhoto photo={spacePhotos.idefix} />
               </div>
             </div>
           </Section>
@@ -671,7 +717,7 @@ export default function SpacePage() {
                 </ol>
               </div>
               <div className="space-stack">
-                <NasaPhoto photo={malaysiaPhoto} caption="Kuala Lumpur at night, seen from the International Space Station." />
+                <SpacePhoto photo={malaysiaPhoto} />
                 <p className="space-callout">
                   {malaysia.goals}
                   <Refs ids={malaysia.goalsRefs} />
@@ -723,8 +769,10 @@ export default function SpacePage() {
           <Section id="references" label="sources" title="References.">
             <p className="sec-intro">
               Facts were checked against these pages on {spaceMeta.updated}. Space plans change often, so treat future
-              dates as targets, not promises. Photos are loaded from NASA's public image library and credited under
-              each one. Diagrams and rover sketches are Salbotics illustrations.
+              dates as targets, not promises. Photos load from Wikimedia Commons (ESA, ISRO, CNSA, CNES and other
+              open-licence images) and, for NASA's own rovers, from NASA's public image library. Each photo is
+              credited with its author and licence underneath. Diagrams and rover sketches are Salbotics
+              illustrations.
             </p>
             <ol className="space-reference-list">
               {allReferences.map((ref) => (
