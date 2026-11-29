@@ -15,6 +15,7 @@ export const nav = [
   { label: "Projects", href: "/projects" },
   { label: "Capabilities", href: "/#capabilities" },
   { label: "Open Labs", href: "/labs" },
+  { label: "Space", href: "https://salbotics.uk/space-exploration/" },
   { label: "About", href: "/#about" },
   { label: "Contact", href: "/#contact" },
 ];
