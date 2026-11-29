@@ -28,14 +28,19 @@ import {
   roverPower,
 } from "./spaceExtra";
 import { MomTrajectory, NuclearDiagram, SolarDiagram } from "./SpaceDiagrams";
+import { curiosityChallenges, curiosityOps, curiosityReferences, curiositySop, edlEvents } from "./spaceCuriosity";
+import { CommsDiagram, EdlDiagram } from "./CuriosityDiagrams";
 
-const allReferences = [...spaceReferences, ...extraReferences];
+const allReferences = [...spaceReferences, ...extraReferences, ...curiosityReferences];
 
 const toc = [
   { id: "overview", label: "Overview" },
   { id: "rovers", label: "Mars rovers" },
   { id: "power", label: "How rovers get power" },
   { id: "mars-now", label: "Mars right now" },
+  { id: "curiosity", label: "Curiosity: launch to landing" },
+  { id: "curiosity-ops", label: "Curiosity at work" },
+  { id: "challenges", label: "Engineering challenges" },
   { id: "mangalyaan", label: "India's Mangalyaan" },
   { id: "advances", label: "2026's big advances" },
   { id: "agencies", label: "Space agencies" },
@@ -573,6 +578,134 @@ export default function SpacePage() {
                 />
               </div>
             </div>
+          </Section>
+
+          <Section id="curiosity" label={curiositySop.label} title={curiositySop.title}>
+            <p className="sec-intro">
+              {curiositySop.intro}
+              <Refs ids={curiositySop.introRefs} />
+            </p>
+            <StatTiles stats={curiositySop.stats} />
+            <ol className="space-phases">
+              {curiositySop.phases.map((phase) => (
+                <li key={phase.id} className="space-phase">
+                  <span className="space-phase-step">{phase.step}</span>
+                  <span className="space-phase-when">{phase.when}</span>
+                  <strong>{phase.title}</strong>
+                  <span className="space-card-body">
+                    {phase.body}
+                    <Refs ids={phase.refs} />
+                  </span>
+                  <ul className="space-checks">
+                    {phase.checks.map((check) => (
+                      <li key={check}>{check}</li>
+                    ))}
+                  </ul>
+                </li>
+              ))}
+            </ol>
+            <figure className="space-figure">
+              <figcaption className="space-figure-title">Entry, descent and landing: the "seven minutes of terror"</figcaption>
+              <div className="space-svg-wrap">
+                <EdlDiagram events={edlEvents} />
+              </div>
+              <ol className="space-edl-list">
+                {edlEvents.map((event) => (
+                  <li key={event.key}>
+                    <strong>{event.label}</strong> <span>{event.detail}</span>
+                    <Refs ids={event.refs} />
+                  </li>
+                ))}
+              </ol>
+              <p className="space-figure-note">
+                Not to scale; heights and timings are approximate. Illustration: Salbotics, from the sources listed.
+              </p>
+            </figure>
+          </Section>
+
+          <Section id="curiosity-ops" label={curiosityOps.label} title={curiosityOps.title}>
+            <p className="sec-intro">
+              {curiosityOps.intro}
+              <Refs ids={curiosityOps.introRefs} />
+            </p>
+            <div className="space-split">
+              <figure className="space-figure">
+                <figcaption className="space-figure-title">How plans and data travel</figcaption>
+                <div className="space-svg-wrap">
+                  <CommsDiagram />
+                </div>
+                <p className="space-figure-note">Illustration: Salbotics.</p>
+              </figure>
+              <div className="space-figure">
+                <p className="space-figure-title">The daily planning loop</p>
+                <ol className="space-steps space-steps-tight">
+                  {curiosityOps.loop.map((step) => (
+                    <li key={step.title}>
+                      <strong>{step.title}</strong>
+                      <span>{step.body}</span>
+                    </li>
+                  ))}
+                </ol>
+                <p className="space-figure-note">
+                  Then the loop starts again.
+                  <Refs ids={curiosityOps.loopRefs} />
+                </p>
+              </div>
+            </div>
+            <h3 className="space-subhead">How an experiment runs, from target to result</h3>
+            <ol className="space-chain">
+              {curiosityOps.sampleChain.map((step) => (
+                <li key={step.title}>
+                  <strong>{step.title}</strong>
+                  <span>{step.body}</span>
+                </li>
+              ))}
+            </ol>
+            <p className="space-figure-note">
+              A full drill campaign takes several sols, built from the sol types below.
+              <Refs ids={curiosityOps.sampleRefs} />
+            </p>
+            <ul className="space-soltypes">
+              {curiosityOps.solTypes.map((type) => (
+                <li key={type.name}>
+                  <strong>{type.name}</strong> {type.body}
+                </li>
+              ))}
+            </ul>
+            <h3 className="space-subhead">The ten science instruments</h3>
+            <ul className="space-card-grid space-instrument-grid">
+              {curiosityOps.instruments.map((instrument) => (
+                <li className="space-card" key={instrument.name}>
+                  <strong className="space-card-title">{instrument.name}</strong>
+                  <span className="space-card-body">{instrument.what}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="space-figure-note">
+              Several instruments come from outside the US, so Curiosity is an international lab.
+              <Refs ids={curiosityOps.instrumentsRefs} />
+            </p>
+          </Section>
+
+          <Section id="challenges" label={curiosityChallenges.label} title={curiosityChallenges.title}>
+            <p className="sec-intro">{curiosityChallenges.intro}</p>
+            <ul className="space-card-grid space-challenge-grid">
+              {curiosityChallenges.items.map((item, index) => (
+                <li className="space-card space-challenge" key={item.title}>
+                  <span className="space-challenge-num">{String(index + 1).padStart(2, "0")}</span>
+                  <strong className="space-card-title">{item.title}</strong>
+                  <span className="space-challenge-row">
+                    <em>Problem</em>
+                    {item.problem}
+                  </span>
+                  <span className="space-challenge-row space-challenge-fix">
+                    <em>How it was solved</em>
+                    {item.solution}
+                    <Refs ids={item.refs} />
+                  </span>
+                </li>
+              ))}
+            </ul>
           </Section>
 
           <Section id="mangalyaan" label={mangalyaan.label} title={mangalyaan.title}>

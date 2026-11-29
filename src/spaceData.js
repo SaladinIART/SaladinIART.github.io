@@ -4,8 +4,8 @@
 export const spaceMeta = {
   title: "Space Exploration in 2026 | Salbotics",
   description:
-    "Where space exploration stands at the end of 2026: Mars rovers and how they are powered, Artemis II, " +
-    "Mangalyaan, agency budgets, Malaysia's MYSA, the impact on society, and films to watch, with sources.",
+    "Where space exploration stands at the end of 2026: Mars rovers and how they are powered, how Curiosity " +
+    "launched, landed and works on Mars, Artemis II, Mangalyaan, agency budgets, Malaysia's MYSA and films, with sources.",
   updated: "29 November 2026",
 };
 
