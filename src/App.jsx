@@ -15,6 +15,7 @@ import {
   nav,
   projects,
   projectStatusLabels,
+  space,
 } from "./data";
 import { getNoteBySlug, noteEvidenceLabels, notes, notesSection } from "./notes";
 
@@ -22,6 +23,8 @@ import { getNoteBySlug, noteEvidenceLabels, notes, notesSection } from "./notes"
 const navItems = notes.length
   ? [nav[0], { label: "Notes", href: "/notes" }, ...nav.slice(1)]
   : nav;
+
+const spaceMetaTitle = "Zero-Gravity Robotics Research | Salbotics Engineering Lab";
 
 function Scene({ sceneKey }) {
   const html = scenes[sceneKey];
@@ -85,6 +88,7 @@ function RouteMetadata() {
     const note = noteSlug ? getNoteBySlug(noteSlug) : null;
     const isProjectsIndex = pathname === "/projects";
     const isLabs = pathname.replace(/\/$/, "") === "/labs";
+    const isSpace = pathname.replace(/\/$/, "") === "/space";
     const isNotesIndex = pathname.replace(/\/$/, "") === "/notes" && notes.length > 0;
     const isHome = pathname === "/";
 
@@ -98,7 +102,9 @@ function RouteMetadata() {
             ? "Engineering Projects | Muhamad Solehuddin"
             : isLabs
               ? "Open Labs | Salbotics Engineering Lab"
-              : isHome
+              : isSpace
+                ? spaceMetaTitle
+                : isHome
                 ? "Muhamad Solehuddin | Robotics & Automation Systems Engineer"
                 : "Page Not Found | Salbotics Engineering Lab";
     const description = project
@@ -111,7 +117,9 @@ function RouteMetadata() {
             ? "Selected engineering projects by Muhamad Solehuddin: a public PLC troubleshooting lab, OPC UA and IIoT condition assessment, signal and routing studies, PLC and vision verification, AI-assisted engineering workflow, and a deployed factory energy system."
             : isLabs
               ? labs.intro
-              : isHome
+              : isSpace
+                ? space.sub
+                : isHome
                 ? "Muhamad Solehuddin, robotics and automation systems engineer: finding the real cause when machines stop, with projects and free open labs for troubleshooting, PLCs and industrial data."
                 : "The requested Salbotics Engineering Lab portfolio page could not be found.";
     const canonicalPath = isHome ? "/" : pathname.replace(/\/$/, "");
@@ -122,7 +130,7 @@ function RouteMetadata() {
         ? `${siteUrl}/images/projects/nexus-decision-board.png`
         : defaultSocialImage;
     const indexable =
-      isHome || isProjectsIndex || isLabs || project || isNotesIndex || (note && note.published);
+      isHome || isProjectsIndex || isLabs || isSpace || project || isNotesIndex || (note && note.published);
 
     document.title = title;
     setMeta('meta[name="description"]', "content", description);
@@ -171,7 +179,7 @@ function Header() {
                   <Link
                     to={item.href}
                     aria-current={
-                      ["/projects", "/notes", "/labs"].includes(item.href) &&
+                      ["/projects", "/notes", "/labs", "/space"].includes(item.href) &&
                       pathname.startsWith(item.href)
                         ? "page"
                         : undefined
@@ -335,6 +343,56 @@ function LabsPage() {
           <p className="sec-label">all labs</p>
           <h2 id="labs-list-title">Pick one and start.</h2>
           <LabCards />
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function SpacePage() {
+  return (
+    <div id="top">
+      <div className="wrap hero">
+        <p className="kicker">{space.kicker}</p>
+        <h1>{space.title}</h1>
+        <p className="sub">{space.sub}</p>
+        <div className="cta-row">
+          <span className={`status-badge status-${space.statusKey}`}>{space.status}</span>
+        </div>
+      </div>
+      <section aria-labelledby="space-question-title">
+        <div className="wrap">
+          <p className="sec-label">{space.question.label}</p>
+          <h2 id="space-question-title">{space.question.title}</h2>
+          <div className="sec-intro">
+            {space.question.body.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+          </div>
+        </div>
+      </section>
+      <section aria-labelledby="space-phase-title">
+        <div className="wrap">
+          <p className="sec-label">{space.phase.label}</p>
+          <h2 id="space-phase-title">{space.phase.title}</h2>
+          <p className="sec-intro">{space.phase.intro}</p>
+          <ol className="lab-list">
+            {space.phase.checkpoints.map((checkpoint) => (
+              <li className="lab-card" key={checkpoint.id}>
+                <span className="note-card-head">
+                  <strong className="note-card-title">
+                    {checkpoint.id} · {checkpoint.name}
+                  </strong>
+                  <span className="lab-tag">{checkpoint.when}</span>
+                </span>
+                <span className="note-card-answer">{checkpoint.what}</span>
+              </li>
+            ))}
+          </ol>
+          <p className="boundary">
+            <strong>Evidence boundary:</strong> {space.boundary}
+          </p>
+          <p className="sec-intro">Last updated {space.updated}.</p>
         </div>
       </section>
     </div>
@@ -902,6 +960,7 @@ function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/projects" element={<ProjectsIndexPage />} />
           <Route path="/labs" element={<LabsPage />} />
+          <Route path="/space" element={<SpacePage />} />
           <Route path="/projects/:slug" element={<ProjectCaseStudyPage />} />
           <Route path="/notes" element={<NotesIndexPage />} />
           <Route path="/notes/:slug" element={<NotePage />} />
