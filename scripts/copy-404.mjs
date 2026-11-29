@@ -7,7 +7,8 @@
 
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { labs, projects, space } from "../src/data.js";
+import { labs, projects } from "../src/data.js";
+import { spaceMeta } from "../src/spaceData.js";
 
 const site = "https://salbotics.uk";
 const distDir = join(process.cwd(), "dist");
@@ -40,7 +41,7 @@ const routes = [
     description: project.summary,
   })),
   { path: "/labs", title: "Open Labs | Salbotics Engineering Lab", description: labs.intro },
-  { path: "/space", title: "Zero-Gravity Robotics Research | Salbotics Engineering Lab", description: space.sub },
+  { path: "/space", title: spaceMeta.title, description: spaceMeta.description },
 ];
 if (notes.length) {
   routes.push({
