@@ -280,7 +280,7 @@ export const atlas = {
           country: "Canada",
           area: "Lunar robotics",
           when: "2025–26",
-          what: "Canada advanced the design of Canadarm3 and, after NASA paused Gateway in March 2026, said it would redirect that investment to the next phase of lunar exploration.",
+          what: "Canada advanced the design of Canadarm3 and, after NASA cancelled Gateway in March 2026, said it would redirect that investment to the next phase of lunar exploration.",
           why: "Canada also funded a lunar utility vehicle to move supplies and help astronauts; Canadarm2 already moves cargo on the ISS.",
           refs: [110, 105],
         },
