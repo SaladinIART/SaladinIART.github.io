@@ -1,5 +1,6 @@
 // Salbotics illustrations for the Curiosity section. Colours come from CSS classes in styles.css.
 import { useEffect, useRef, useState } from "react";
+import EdlCanvas from "./EdlCanvas";
 
 // Marker positions along the descent path; order matches edlEvents in spaceCuriosity.js.
 const edlPoints = [
@@ -211,7 +212,9 @@ export function EdlExplorer({ events, Refs }) {
           aria-valuetext={`Stage ${active + 1} of ${events.length}: ${event.label}`}
         />
       </div>
-      <div className="space-edl-panel" aria-live="polite">
+      <div className="space-edl-stage">
+        <EdlCanvas active={active} label={event.label} />
+        <div className="space-edl-panel" aria-live="polite">
         <div className="space-edl-head">
           <span className="space-edl-step">
             Stage {active + 1} of {events.length}
@@ -248,6 +251,7 @@ export function EdlExplorer({ events, Refs }) {
             {event.why}
             <Refs ids={event.refs} />
           </p>
+        </div>
         </div>
       </div>
     </div>
