@@ -4,8 +4,8 @@
 export const spaceMeta = {
   title: "Space Exploration in 2026 | Salbotics",
   description:
-    "Where space exploration stands at the end of 2026: Mars rovers, the Artemis II Moon flight, Starship, " +
-    "asteroid and Mars-moon missions, and what NASA, CNSA, ESA, JAXA and ISRO are doing now, with sources.",
+    "Where space exploration stands at the end of 2026: Mars rovers and how they are powered, Artemis II, " +
+    "Mangalyaan, agency budgets, Malaysia's MYSA, the impact on society, and films to watch, with sources.",
   updated: "29 November 2026",
 };
 
@@ -313,6 +313,18 @@ export const agencies = [
     ],
     refs: [10, 11, 22],
   },
+  {
+    name: "MYSA",
+    country: "Malaysia",
+    now:
+      "Malaysia's space law (Act 834) took full effect in January 2025. MYSA is preparing a national remote " +
+      "sensing satellite for 2028 and studying sites for a rocket launch pad by 2029.",
+    milestones: [
+      { year: 2028.3, label: "Remote sensing satellite" },
+      { year: 2029.4, label: "Launch pad target" },
+    ],
+    refs: [39, 41, 42],
+  },
 ];
 
 export const spaceReferences = [
@@ -428,8 +440,24 @@ export const spaceReferences = [
 // Photos load at view time from NASA's public Image and Video Library API, so each one links to its
 // original page and credits the NASA centre that took it. NASA imagery is generally not copyrighted.
 export const spacePhotos = {
-  mars: { query: "Perseverance selfie", yearStart: 2021, alt: "NASA's Perseverance rover on the surface of Mars" },
-  curiosity: { query: "Curiosity rover selfie Mount Sharp", yearStart: 2015, alt: "NASA's Curiosity rover on Mars" },
-  artemis: { query: "Artemis II launch", yearStart: 2026, alt: "Launch of NASA's Artemis II mission" },
-  moon: { query: "Artemis II Earthset", yearStart: 2026, alt: "Earth seen from the Artemis II Orion spacecraft" },
+  hero: {
+    commons: "Hellas Chaos on Mars.jpg",
+    caption: "Hellas Chaos on Mars, photographed by ESA's Mars Express orbiter.",
+    alt: "Rugged, broken ground in the Hellas basin on Mars, seen from orbit",
+  },
+  mars: {
+    commons: "Jezero Crater delta ESA23163264.jpeg",
+    caption: "The ancient river delta in Jezero crater, where Perseverance works, seen by ESA's Mars Express.",
+    alt: "An old river delta inside Jezero crater on Mars, seen from orbit",
+  },
+  hera: {
+    commons: "ESA Hera first close-up of Didymos.png",
+    caption: "ESA's Hera: first close-up view of the Didymos asteroid pair.",
+    alt: "Close-up of the Didymos asteroid taken by ESA's Hera spacecraft",
+  },
+  idefix: {
+    commons: 'MMX Rover "IDEFIX" crash-pads and solar panels.jpg',
+    caption: "IDEFIX, the French-German rover flying on Japan's MMX mission, before shipping to Japan.",
+    alt: "The small IDEFIX rover folded up with its solar panels and crash pads",
+  },
 };
