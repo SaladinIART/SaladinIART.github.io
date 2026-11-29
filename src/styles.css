@@ -978,3 +978,11 @@ footer { border-top: 1px solid var(--line); padding-block: 1.8rem; }
 .space-budget-part { justify-content: center; font: 600 0.72rem var(--mono); }
 .space-budget-legend { display: flex; flex-wrap: wrap; gap: 0.2rem 0.6rem; margin-top: 1.2rem; font-size: 0.8rem; color: var(--ink-soft); }
 .space-budget-legend i { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 2px; vertical-align: -1px; }
+
+/* Animated landing scene (canvas) */
+.space-edl-stage { margin-top: 1rem; display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.space-edl-stage .space-edl-panel { margin-top: 0; }
+@media (min-width: 72rem) { .space-edl-stage { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); } }
+.space-edl-scene { margin: 0; display: grid; gap: 0.4rem; }
+.space-edl-scene canvas { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; border-radius: 0.7rem; border: 1px solid var(--line); background: #0b0d1d; }
+.space-edl-scene figcaption { font-size: 0.75rem; color: var(--ink-soft); }
