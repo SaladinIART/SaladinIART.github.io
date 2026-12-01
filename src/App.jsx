@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { BrowserRouter, Link, Route, Routes, useLocation, useParams } from "react-router";
 import logoMark from "../images/brand/salbotics-logo-2026-05-10/optimized/salbotics-monogram.png";
 import { scenes } from "./scenes";
@@ -18,12 +18,22 @@ import {
 } from "./data";
 import SpacePage from "./SpacePage";
 import { spaceMeta } from "./spaceData";
+import { RND_LOG_PUBLISHED, rndLogMeta } from "./rnd-log/meta";
 import { getNoteBySlug, noteEvidenceLabels, notes, notesSection, readableNotes } from "./notes";
 
-// The Notes link appears only when at least one note can be read (published, or a draft in dev).
-const navItems = readableNotes.length
-  ? [nav[0], { label: "Notes", href: "/notes" }, ...nav.slice(1)]
-  : nav;
+// The R&D Log is part of the site only when published, or in local dev. In a production build with the
+// gate closed this is constant-false, so the page's text and pictures are left out of the bundle.
+const showRndLog = import.meta.env.DEV || RND_LOG_PUBLISHED;
+const RndLogPage = showRndLog ? lazy(() => import("./rnd-log/RndLogPage")) : null;
+
+// "R&D Log" takes the place of "Notes" in the menu. Until it is published, the Notes link appears only
+// when at least one note can be read (published, or a draft in dev).
+const logItem = showRndLog
+  ? { label: "R&D Log", href: "/rnd-log" }
+  : readableNotes.length
+    ? { label: "Notes", href: "/notes" }
+    : null;
+const navItems = logItem ? [nav[0], logItem, ...nav.slice(1)] : nav;
 
 function Scene({ sceneKey }) {
   const html = scenes[sceneKey];
@@ -88,6 +98,7 @@ function RouteMetadata() {
     const isProjectsIndex = pathname === "/projects";
     const isLabs = pathname.replace(/\/$/, "") === "/labs";
     const isSpace = pathname.replace(/\/$/, "") === "/space";
+    const isRndLog = showRndLog && pathname.replace(/\/$/, "") === "/rnd-log";
     const isNotesIndex = pathname.replace(/\/$/, "") === "/notes" && notes.length > 0;
     const notesIndexable = isNotesIndex && readableNotes.length > 0;
     const isHome = pathname === "/";
@@ -104,6 +115,8 @@ function RouteMetadata() {
               ? "Open Labs | Salbotics Engineering Lab"
               : isSpace
                 ? spaceMeta.title
+                : isRndLog
+                ? rndLogMeta.title
                 : isHome
                 ? "Muhamad Solehuddin | Robotics & Automation Systems Engineer"
                 : "Page Not Found | Salbotics Engineering Lab";
@@ -121,6 +134,8 @@ function RouteMetadata() {
               ? labs.intro
               : isSpace
                 ? spaceMeta.description
+                : isRndLog
+                ? rndLogMeta.description
                 : isHome
                 ? "Muhamad Solehuddin, robotics and automation systems engineer: finding the real cause when machines stop, with projects and free open labs for troubleshooting, PLCs and industrial data."
                 : "The requested Salbotics Engineering Lab portfolio page could not be found.";
@@ -132,7 +147,7 @@ function RouteMetadata() {
         ? `${siteUrl}/images/projects/nexus-decision-board.png`
         : defaultSocialImage;
     const indexable =
-      isHome || isProjectsIndex || isLabs || isSpace || project || notesIndexable || (note && note.published && !note.withdrawn);
+      isHome || isProjectsIndex || isLabs || isSpace || (isRndLog && RND_LOG_PUBLISHED) || project || notesIndexable || (note && note.published && !note.withdrawn);
 
     document.title = title;
     setMeta('meta[name="description"]', "content", description);
@@ -181,7 +196,7 @@ function Header() {
                   <Link
                     to={item.href}
                     aria-current={
-                      ["/projects", "/notes", "/labs", "/space"].includes(item.href) &&
+                      ["/projects", "/rnd-log", "/notes", "/labs", "/space"].includes(item.href) &&
                       pathname.startsWith(item.href)
                         ? "page"
                         : undefined
@@ -943,6 +958,16 @@ function App() {
           <Route path="/labs" element={<LabsPage />} />
           <Route path="/space" element={<SpacePage />} />
           <Route path="/projects/:slug" element={<ProjectCaseStudyPage />} />
+          {RndLogPage && (
+            <Route
+              path="/rnd-log"
+              element={
+                <Suspense fallback={<div className="wrap hero" aria-busy="true" />}>
+                  <RndLogPage />
+                </Suspense>
+              }
+            />
+          )}
           <Route path="/notes" element={<NotesIndexPage />} />
           <Route path="/notes/:slug" element={<NotePage />} />
           <Route path="*" element={<NotFoundPage />} />
