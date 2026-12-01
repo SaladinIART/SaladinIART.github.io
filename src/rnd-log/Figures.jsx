@@ -50,15 +50,15 @@ export function BearingFigure() {
       <svg viewBox="0 0 460 620" role="img" aria-labelledby="rnd-bearing-t rnd-bearing-d">
         <title id="rnd-bearing-t">Two versions of the main pivot, side by side</title>
         <desc id="rnd-bearing-d">
-          The first hollow-shaft version has two thin bearings 4 mm apart and fails. The second has two larger bearings 9 mm apart
-          and passes with a margin of 1.51 against a rule of 1.5.
+          The first hollow-shaft version has two thin bearings 4 mm apart and fails. The second has two larger bearings 10 mm apart
+          and passes with a margin of 1.58 against a rule of 1.5.
         </desc>
         {text(115, 34, "First hollow shaft", { fontWeight: 600, fontSize: 19 })}
-        {text(345, 34, "1 Dec, 8 am", { fontWeight: 600, fontSize: 19 })}
+        {text(345, 34, "2 Dec", { fontWeight: 600, fontSize: 19 })}
         {text(115, 68, "4 mm apart")}
-        {text(345, 68, "9 mm apart")}
+        {text(345, 68, "10 mm apart")}
         <PivotSection cx={115} cy={172} outer={16} width={4} spacing={4} colour={C.failMist} />
-        <PivotSection cx={345} cy={172} outer={21} width={9} spacing={9} colour={C.mist} />
+        <PivotSection cx={345} cy={172} outer={21} width={9} spacing={10} colour={C.mist} />
         {text(115, 282, "32 mm bearings", { fill: C.soft, fontSize: 15 })}
         {text(345, 282, "42 mm bearings", { fill: C.soft, fontSize: 15 })}
         <line x1="24" x2="436" y1="312" y2="312" stroke={C.line} />
@@ -70,9 +70,9 @@ export function BearingFigure() {
         {text(24, 434, "Its rating: about 838 N", { textAnchor: "start", fontSize: 15 })}
         <rect x="24" y="444" width={838 * 0.092} height="20" rx="3" fill={C.soft} />
 
-        {text(24, 500, "1 Dec, 8 am: load 2,842 N (stricter check)", { textAnchor: "start", fontSize: 15 })}
-        <rect x="24" y="510" width={2842 * 0.092} height="20" rx="3" fill={C.teal} />
-        {text(24, 554, "Its rating: 4,300 N, margin 1.51", { textAnchor: "start", fontSize: 15 })}
+        {text(24, 500, "2 Dec: load 2,714 N (stricter check)", { textAnchor: "start", fontSize: 15 })}
+        <rect x="24" y="510" width={2714 * 0.092} height="20" rx="3" fill={C.teal} />
+        {text(24, 554, "Its rating: 4,300 N, margin 1.58", { textAnchor: "start", fontSize: 15 })}
         <rect x="24" y="564" width={4300 * 0.092} height="20" rx="3" fill={C.soft} />
       </svg>
       <figcaption>

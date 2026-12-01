@@ -104,6 +104,19 @@ function Study({ study }) {
             </div>
           </dl>
         </div>
+        {study.history && (
+          <>
+            <h3 className="rnd-sub">How it got here</h3>
+            <ol className="rnd-history">
+              {study.history.map((step) => (
+                <li key={step.date}>
+                  <strong>{step.date}</strong>
+                  <span>{step.text}</span>
+                </li>
+              ))}
+            </ol>
+          </>
+        )}
         <h3 className="rnd-sub">Problems found, and what changed</h3>
         <ul className="rnd-entries">
           {study.entries.map((entry) => (

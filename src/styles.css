@@ -1064,3 +1064,8 @@ footer { border-top: 1px solid var(--line); padding-block: 1.8rem; }
   .rnd-lessons li { grid-template-columns: minmax(0, 1fr); }
   .rnd-dot { width: 1.3rem; height: 1.3rem; font-size: 0.68rem; }
 }
+
+.rnd-history { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-2); }
+.rnd-history li { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 1rem; padding: 0.55rem 0; border-bottom: 1px solid var(--line-2); }
+.rnd-history strong { font-variant-numeric: tabular-nums; }
+@media (max-width: 520px) { .rnd-history li { grid-template-columns: minmax(0, 1fr); gap: 0.1rem; } }
