@@ -25,7 +25,13 @@ copyFileSync(indexPath, join(distDir, "404.html"));
 const publishedSource = readFileSync(join(process.cwd(), "src/note-content/published.js"), "utf8");
 const notes = [
   ...publishedSource.matchAll(/slug: "([^"]+)",[\s\S]*?number: "([^"]+)",[\s\S]*?title: "([^"]+)",/g),
-].map(([, slug, number, title]) => ({ slug, number, title }));
+].map(([, slug, number, title], index, all) => {
+  // Text from this note's slug to the next one: tells whether it has been withdrawn.
+  const start = publishedSource.indexOf(`slug: "${slug}"`);
+  const end = all[index + 1] ? publishedSource.indexOf(`slug: "${all[index + 1][1]}"`) : undefined;
+  return { slug, number, title, withdrawn: publishedSource.slice(start, end).includes("withdrawn: {") };
+});
+const anyReadableNote = notes.some((note) => !note.withdrawn);
 
 const routes = [
   { path: "/" },
@@ -46,14 +52,18 @@ const routes = [
 if (notes.length) {
   routes.push({
     path: "/notes",
+    noindex: !anyReadableNote,
     title: "Engineering Notes | Salbotics Engineering Lab",
     description: "Short write-ups of what my design checks found, why it matters, and what I changed.",
   });
   for (const note of notes) {
     routes.push({
       path: `/notes/${note.slug}`,
+      noindex: note.withdrawn,
       title: `${note.number}: ${note.title} | Salbotics Engineering Notes`,
-      description: `${note.title} An engineering note from Salbotics, with its evidence label and limits.`,
+      description: note.withdrawn
+        ? `${note.number} is withdrawn for correction.`
+        : `${note.title} An engineering note from Salbotics, with its evidence label and limits.`,
     });
   }
 }
@@ -82,6 +92,12 @@ for (const route of routes) {
   html = replaceOnce(html, /(<meta name="twitter:title" content=")[^"]*"/, `$1${title}"`);
   html = replaceOnce(html, /(<meta\s+property="og:description"\s+content=")[^"]*"/, `$1${description}"`);
   html = replaceOnce(html, /(<meta\s+name="twitter:description"\s+content=")[^"]*"/, `$1${description}"`);
+  if (route.noindex) {
+    const robots = '<meta name="robots" content="noindex, nofollow" />';
+    html = /<meta\s+name="robots"[^>]*>/.test(html)
+      ? html.replace(/<meta\s+name="robots"[^>]*>/, robots)
+      : html.replace("</head>", `  ${robots}\n  </head>`);
+  }
   // /labs -> dist/labs.html. GitHub Pages serves it at the clean URL with HTTP 200; a folder with
   // index.html would add a redirect to /labs/ instead.
   const parts = route.path.split("/").filter(Boolean);
@@ -93,7 +109,9 @@ for (const route of routes) {
 const today = new Date().toISOString().slice(0, 10);
 const sitemap =
   '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-  routes.map((route) => `  <url><loc>${site}${route.path}</loc><lastmod>${today}</lastmod></url>`).join("\n") +
+  routes
+    .filter((route) => !route.noindex)
+    .map((route) => `  <url><loc>${site}${route.path}</loc><lastmod>${today}</lastmod></url>`).join("\n") +
   "\n</urlset>\n";
 writeFileSync(join(distDir, "sitemap.xml"), sitemap);
 writeFileSync(join(distDir, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${site}/sitemap.xml\n`);

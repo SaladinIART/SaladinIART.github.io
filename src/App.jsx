@@ -18,10 +18,10 @@ import {
 } from "./data";
 import SpacePage from "./SpacePage";
 import { spaceMeta } from "./spaceData";
-import { getNoteBySlug, noteEvidenceLabels, notes, notesSection } from "./notes";
+import { getNoteBySlug, noteEvidenceLabels, notes, notesSection, readableNotes } from "./notes";
 
-// The Notes link appears only when at least one note is visible (published, or a draft in dev).
-const navItems = notes.length
+// The Notes link appears only when at least one note can be read (published, or a draft in dev).
+const navItems = readableNotes.length
   ? [nav[0], { label: "Notes", href: "/notes" }, ...nav.slice(1)]
   : nav;
 
@@ -89,6 +89,7 @@ function RouteMetadata() {
     const isLabs = pathname.replace(/\/$/, "") === "/labs";
     const isSpace = pathname.replace(/\/$/, "") === "/space";
     const isNotesIndex = pathname.replace(/\/$/, "") === "/notes" && notes.length > 0;
+    const notesIndexable = isNotesIndex && readableNotes.length > 0;
     const isHome = pathname === "/";
 
     const title = project
@@ -109,7 +110,9 @@ function RouteMetadata() {
     const description = project
       ? project.summary
       : note
-        ? note.shortAnswer
+        ? note.withdrawn
+          ? note.withdrawn.reason[0]
+          : note.shortAnswer
         : isNotesIndex
           ? notesSection.sub
           : isProjectsIndex
@@ -123,13 +126,13 @@ function RouteMetadata() {
                 : "The requested Salbotics Engineering Lab portfolio page could not be found.";
     const canonicalPath = isHome ? "/" : pathname.replace(/\/$/, "");
     const canonical = `${siteUrl}${canonicalPath}`;
-    const socialImage = note
+    const socialImage = note?.figure
       ? new URL(note.figure.src, siteUrl).href
       : project?.slug === "nexus-iiot"
         ? `${siteUrl}/images/projects/nexus-decision-board.png`
         : defaultSocialImage;
     const indexable =
-      isHome || isProjectsIndex || isLabs || isSpace || project || isNotesIndex || (note && note.published);
+      isHome || isProjectsIndex || isLabs || isSpace || project || notesIndexable || (note && note.published && !note.withdrawn);
 
     document.title = title;
     setMeta('meta[name="description"]', "content", description);
@@ -707,13 +710,19 @@ function NotesIndexPage() {
                 <Link className="note-card" to={`/notes/${note.slug}`}>
                   <span className="note-card-head">
                     <span className="note-num">{note.number}</span>
-                    <span className={`evidence-chip evidence-${note.evidence}`}>
-                      {noteEvidenceLabels[note.evidence]}
-                    </span>
+                    {note.withdrawn ? (
+                      <span className="draft-chip">Withdrawn for correction</span>
+                    ) : (
+                      <span className={`evidence-chip evidence-${note.evidence}`}>
+                        {noteEvidenceLabels[note.evidence]}
+                      </span>
+                    )}
                     {!note.published && <span className="draft-chip">Draft</span>}
                   </span>
                   <strong className="note-card-title">{note.title}</strong>
-                  <span className="note-card-answer">{note.shortAnswer}</span>
+                  <span className="note-card-answer">
+                    {note.withdrawn ? note.withdrawn.reason[0] : note.shortAnswer}
+                  </span>
                   <span className="note-card-foot">
                     {note.project} · {note.date}
                   </span>
@@ -733,11 +742,34 @@ function NotesIndexPage() {
   );
 }
 
+function WithdrawnNote({ note }) {
+  return (
+    <article id="top" className="note">
+      <div className="wrap hero">
+        <p className="kicker">{note.number} · withdrawn for correction</p>
+        <h1>{note.title}</h1>
+        <aside className="case-notice" aria-label="Withdrawal notice">
+          <strong>Withdrawn {note.withdrawn.date}</strong>
+          {note.withdrawn.reason.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
+        </aside>
+        <div className="cta-row">
+          <Link className="btn btn-ghost" to="/projects">
+            See engineering projects
+          </Link>
+        </div>
+      </div>
+    </article>
+  );
+}
+
 function NotePage() {
   const { slug } = useParams();
   const note = getNoteBySlug(slug);
 
   if (!note) return <NotFoundPage title="Note not found" />;
+  if (note.withdrawn) return <WithdrawnNote note={note} />;
 
   return (
     <article id="top" className="note">
