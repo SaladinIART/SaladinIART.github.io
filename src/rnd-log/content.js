@@ -1,7 +1,8 @@
-// R&D Log content. Owner approved the text and pictures on 1 Dec 2026, with the roles reworded as the owner asked.
+// R&D Log content. Owner approved the first version on 1 Dec 2026 and this update (text and picture) on 2 Dec 2026.
 //
-// Explorer 6 "current" figures come from one committed revision, b9e5238 (1 Dec 2026): 11.02 kg, 98.3 N,
-// main pivots 1.51 worst, bogie 1.72, kingpins 0.48. Entries about earlier revisions say which one.
+// Explorer 6 "current" figures come from one committed revision, 17a6862 (2 Dec 2026): 11.69 kg with the cables, 104.3 N,
+// main pivots 1.58 worst (front and rear), bogie 1.62, kingpins 1.64; FEA of all 11 checks rerun at 11.69 kg; routes 3.18 mm worst
+// over 216 poses. Dates in the history come from the repository. Entries about earlier revisions say which one.
 // Wording follows JOINT_DECISIONS.md (1 Dec 2026). No prices, no design files.
 
 import explorer6Cad from "./img/explorer6-cad.webp";
@@ -35,10 +36,10 @@ export const status = [
   {
     project: "Explorer 6",
     anchor: "explorer-6",
-    date: "As of 1 Dec 2026, 8 am",
+    date: "Started 15 Nov 2026 · As of 2 Dec 2026",
     line:
-      "Pivot redesign under way. Main and bogie pivots pass the calculated rule; the steering pivots fail it " +
-      "and are next.",
+      "On the computer, every pivot's bearings, every stress-checked part and every arm cable route now meet their own " +
+      "rules. One extra sideways-push check is over its limit on two arm parts (below). Nothing is built.",
     next: "Load one main pivot sideways and measure how far it tilts.",
   },
 ];
@@ -48,7 +49,7 @@ export const leadCards = [
     id: "bearing",
     figure: "bearing",
     project: "Explorer 6",
-    date: "29 Nov to 1 Dec 2026, 8 am",
+    date: "29 Nov to 2 Dec 2026",
     evidence: "calculated",
     title: "The plates passed. The bearings inside them didn't.",
     blocks: [
@@ -76,14 +77,16 @@ export const leadCards = [
       {
         k: "Where it stands",
         v:
-          "The main pivots now have a worst margin of 1.51 against the rule of 1.5. The bogie pivots had the same " +
-          "fault and now have 1.72. The steering pivots are at 0.48 and still fail. Fixing them adds weight, which " +
-          "will push the main pivots below 1.5 unless something else changes.",
+          "The bogie and steering pivots had the same fault. Fixing the steering pivots took them from 0.48 to 1.69, " +
+          "but the added weight would have pushed the front main pivot, then at 1.51, below 1.5. A 1 mm spacer, " +
+          "putting its bearings 10 mm apart, brought it to 1.64. Then the cables turned out heavier than allowed for. " +
+          "At the 2 December weight the lowest margins are 1.58 on the main pivots, 1.62 on the bogie pivots and 1.64 " +
+          "on the steering pivots. All 11 stress checks have been rerun, and each one meets its own rule.",
       },
     ],
     lesson: "A part that passes can hide a part that was never checked. Follow the load through every joint.",
     roles:
-      "I made the decisions: the load rule, the wider bearing spacing and the wider robot. The calculations and CAD " +
+      "I made the decisions: the load rule, the wider bearing spacing, the spacer and the wider robot. The calculations and CAD " +
       "were AI-assisted.",
     limit:
       "The loads assume a 3 g shock and a chosen sideways push. Bearing ratings come from distributor listings " +
@@ -116,7 +119,7 @@ export const leadCards = [
         k: "Where it stands",
         v:
           "The correction was small, and still well under the actuator's 200 N catalogue rating. The habit mattered " +
-          "more: the 1 December design is heavier, and the same check gives 98.3 N.",
+          "more: the 2 December design is heavier, and the same check gives 104.3 N.",
       },
     ],
     lesson: "Check the ends of the range on purpose. Regular steps can skip the one point that matters.",
@@ -214,21 +217,36 @@ export const studies = [
       height: 940,
       alt:
         "CAD picture of a six-wheel rover: a grey box body with arms on each side, a red bar across the top, blue " +
-        "steering servos above four corner wheels and green motors at every wheel.",
-      caption: "CAD picture, 1 Dec 2026, 8 am revision. Not a photo: the rover has not been built. Wires aren't drawn.",
+        "steering servos above four corner wheels, green motors at every wheel and orange cables along the arms.",
+      caption:
+        "CAD picture, 2 Dec 2026 revision. Not a photo: the rover has not been built. Arm cables are drawn straight between " +
+        "their clips; the wires inside the body aren't drawn.",
     },
     points: [
-      { x: 38.5, y: 42, text: "Main pivot: hollow, so the cables can pass through it." },
-      { x: 30, y: 35, text: "Powered knee: raises or lowers the body against the wheels." },
-      { x: 55, y: 25.5, text: "Bar that links the left and right sides, so the body averages their tilt." },
-      { x: 46.5, y: 60, text: "Bogie: the rocking arm that carries the front two wheels on each side." },
-      { x: 9, y: 37, text: "Steering servo, one at each of the four corners." },
-      { x: 37, y: 63, text: "A motor at every wheel." },
+      { x: 37.3, y: 41, text: "Main pivot: hollow, so the cables can pass through it." },
+      { x: 29, y: 31.5, text: "Powered knee: raises or lowers the body against the wheels." },
+      { x: 58, y: 25, text: "Bar that links the left and right sides, so the body averages their tilt." },
+      { x: 38, y: 54, text: "Bogie: the rocking arm that carries the front two wheels on each side." },
+      { x: 10, y: 30, text: "Steering servo, one at each of the four corners." },
+      { x: 34.2, y: 63.5, text: "A motor at every wheel." },
+      { x: 24, y: 38.5, text: "Arm cables, on their way to the hollow pivot." },
     ],
     decision:
       "Each arm is split at its pivot into two parts with a powered actuator between them. Changing the arm's shape " +
       "is how the body moves up or down against the wheels.",
-    parts: "Parts list: held back, because the current order still lists bearings the redesign replaced.",
+    parts: "Parts list: held back until it is reviewed. It now lists the redesigned bearings, but several items are still unconfirmed.",
+    history: [
+      { date: "15 Nov 2026", text: "Design started: six wheels on a rocker-bogie, and the first climbing sums." },
+      { date: "17 Nov", text: "First CAD, then the powered knees." },
+      { date: "18 Nov", text: "The knee force check had missed the end of its travel. Corrected." },
+      { date: "25 Nov", text: "Body changed from steel to aluminium, with a 7.5 kg target." },
+      { date: "26 Nov", text: "Six of ten parts failed the shock check. Arms became box tubes." },
+      { date: "28 Nov", text: "Lighter motors turned down. Weight targets dropped." },
+      { date: "29 Nov", text: "No outside cable path found. Hollow pivot shaft chosen. Then its bearing sums failed." },
+      { date: "30 Nov", text: "The pivot redesign started." },
+      { date: "1 Dec", text: "Every pivot meets its bearing rule, and the stress checks are rerun." },
+      { date: "2 Dec", text: "Cable routes checked and the wiring's weight worked out. All 11 stress checks run again at 11.69 kg." },
+    ],
     next:
       "Load one main pivot sideways and measure the tilt. If it tilts more than the limit to be agreed, the bearing " +
       "spacing reopens. Five minutes of slope climbing with the motor's temperature recorded comes after that.",
@@ -262,15 +280,48 @@ export const studies = [
         title: "There was no safe path for the cables",
         evidence: "calculated",
         problem: "None of the outside cable routes examined stayed 3 mm clear as the arms moved.",
-        change: "A hollow pivot shaft, so the cables pass through the joint.",
-        open: "The full cable routing is still unfinished.",
+        change:
+          "A hollow pivot shaft, so the cables pass through the joint. The arm routes were then checked in 216 positions: " +
+          "the closest gap is 3.18 mm against a rule of 3 mm. At the shaft's end they rest on a rubber ring, on purpose.",
+        open:
+          "Cables are drawn straight between clips. Bend radii, cables touching each other and the steering angles in " +
+          "between are not checked.",
+      },
+      {
+        title: "A motor would have hit the new cable exit",
+        evidence: "calculated",
+        problem:
+          "With the front wheel hanging low, the middle motor swung across the place where the cables leave the hollow shaft.",
+        change:
+          "The design now stops the bogie at 38° that way instead of 55°, with a spacer inside the damper. A 150 mm kerb " +
+          "needs 35.2°. A front wheel can now hang about 155 mm below the middle one, not 213 mm.",
+        open: "The spacer and the stop have not been tried on a real damper.",
+      },
+      {
+        title: "The wiring came out at more than twice the weight allowed",
+        evidence: "calculated",
+        problem: "200 g had been allowed for wiring. Worked out from the cable lengths, it came to about 526 g: 404 g of wire and 122 g of plugs, " +
+          "brackets, sleeve and ends, using assumed weights.",
+        change:
+          "The full weight went into the sums and all 11 stress checks were run again. All met their own rules, but with little room: " +
+          "the steering bracket bends 0.985 mm of its 1 mm limit, and the bogie bolt reaches 172.8 of 175 MPa.",
+        open: "No cable has been made or weighed.",
+      },
+      {
+        title: "A sideways push goes past the limit on two arm parts",
+        evidence: "fea",
+        problem:
+          "The arms' own rule had no sideways push. Adding one takes the rear arm to 1.45 times its allowed stress and the bogie " +
+          "plate to 1.29 times. The allowed stress is half of yield, so both stay below yield.",
+        change: "I accepted it at 1.40 and 1.25 times on 1 December, because stronger arms add weight. The cables then raised it.",
+        open: "Gaps between the arms during such a push are not checked.",
       },
       {
         title: "Reliability won over the weight targets",
         evidence: "calculated",
         problem: "Cut-outs saved 293 g, but the 7.5 kg target was missed, and a later 9.1 kg target was withdrawn.",
         change:
-          "Reliability came first. At the 1 December revision it is 11.02 kg, because the pivot fixes added weight.",
+          "Reliability came first. At the 2 December revision it is 11.69 kg, because the pivot fixes and the cables added weight.",
         open: "This is a calculated mass from CAD and allowances. Nothing has been weighed.",
       },
     ],
@@ -293,6 +344,10 @@ export const lessons = [
   {
     first: "A bearing redesign used the smaller load model, and failed.",
     later: "The rule became both load models, plus sideways pushes.",
+  },
+  {
+    first: "The wiring weight was a round guess.",
+    later: "It is now worked out from every cable's length, and the parts were checked again with it.",
   },
 ];
 
