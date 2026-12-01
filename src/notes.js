@@ -36,4 +36,7 @@ const allNotes = import.meta.env.DEV ? [...publishedNotes, ...draftNotes] : publ
 
 export const notes = allNotes;
 
+// Notes a reader can actually read. Withdrawn notes keep only their URL and a reason.
+export const readableNotes = allNotes.filter((note) => !note.withdrawn);
+
 export const getNoteBySlug = (slug) => notes.find((note) => note.slug === slug);
