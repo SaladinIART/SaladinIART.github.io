@@ -8,6 +8,7 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { labs, projects } from "../src/data.js";
+import { RND_LOG_PUBLISHED, rndLogMeta } from "../src/rnd-log/meta.js";
 import { spaceMeta } from "../src/spaceData.js";
 
 const site = "https://salbotics.uk";
@@ -49,6 +50,9 @@ const routes = [
   { path: "/labs", title: "Open Labs | Salbotics Engineering Lab", description: labs.intro },
   { path: "/space", title: spaceMeta.title, description: spaceMeta.description },
 ];
+if (RND_LOG_PUBLISHED) {
+  routes.push({ path: "/rnd-log", title: rndLogMeta.title, description: rndLogMeta.description });
+}
 if (notes.length) {
   routes.push({
     path: "/notes",

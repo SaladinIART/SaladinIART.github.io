@@ -1,0 +1,147 @@
+// Original diagrams for the R&D Log, drawn from the numbers in content.js.
+
+const C = {
+  ink: "var(--navy)",
+  soft: "var(--ink-soft)",
+  line: "var(--line-2)",
+  teal: "var(--teal)",
+  tealDeep: "var(--teal-deep)",
+  mist: "var(--teal-mist)",
+  amber: "var(--amber)",
+  fail: "oklch(56% 0.15 28)",
+  failMist: "oklch(94% 0.03 28)",
+};
+
+const text = (x, y, value, extra = {}) => (
+  <text x={x} y={y} fill={C.ink} fontSize="17" fontFamily="var(--sans)" textAnchor="middle" {...extra}>
+    {value}
+  </text>
+);
+
+// One pivot in section, to scale (3.4 px per mm). Two bearings on a 25 mm hollow shaft.
+function PivotSection({ cx, cy, outer, width, spacing, colour }) {
+  const s = 3.4;
+  const inner = 12.5 * s;
+  const ring = outer * s - inner;
+  const half = (spacing * s) / 2;
+  const w = width * s;
+  return (
+    <g>
+      <rect x={cx - 95} y={cy - inner} width="190" height={inner * 2} fill="var(--paper-2)" stroke={C.soft} />
+      <line x1={cx - 108} x2={cx + 108} y1={cy} y2={cy} stroke={C.soft} strokeDasharray="9 4 2 4" />
+      {[-half, half].map((offset) => (
+        <g key={offset} fill={colour} stroke={C.ink} strokeWidth="1.2">
+          <rect x={cx + offset - w / 2} y={cy - inner - ring} width={w} height={ring} />
+          <rect x={cx + offset - w / 2} y={cy + inner} width={w} height={ring} />
+        </g>
+      ))}
+      <g stroke={C.ink} strokeWidth="1.4">
+        <line x1={cx - half} x2={cx - half} y1={cy - 82} y2={cy - 96} />
+        <line x1={cx + half} x2={cx + half} y1={cy - 82} y2={cy - 96} />
+        <line x1={cx - half} x2={cx + half} y1={cy - 91} y2={cy - 91} />
+      </g>
+    </g>
+  );
+}
+
+export function BearingFigure() {
+  return (
+    <figure className="evidence-figure rnd-figure">
+      <svg viewBox="0 0 460 620" role="img" aria-labelledby="rnd-bearing-t rnd-bearing-d">
+        <title id="rnd-bearing-t">Two versions of the main pivot, side by side</title>
+        <desc id="rnd-bearing-d">
+          The first hollow-shaft version has two thin bearings 4 mm apart and fails. The second has two larger bearings 9 mm apart
+          and passes with a margin of 1.51 against a rule of 1.5.
+        </desc>
+        {text(115, 34, "First hollow shaft", { fontWeight: 600, fontSize: 19 })}
+        {text(345, 34, "1 Dec, 8 am", { fontWeight: 600, fontSize: 19 })}
+        {text(115, 68, "4 mm apart")}
+        {text(345, 68, "9 mm apart")}
+        <PivotSection cx={115} cy={172} outer={16} width={4} spacing={4} colour={C.failMist} />
+        <PivotSection cx={345} cy={172} outer={21} width={9} spacing={9} colour={C.mist} />
+        {text(115, 282, "32 mm bearings", { fill: C.soft, fontSize: 15 })}
+        {text(345, 282, "42 mm bearings", { fill: C.soft, fontSize: 15 })}
+        <line x1="24" x2="436" y1="312" y2="312" stroke={C.line} />
+
+        {text(24, 344, "Front main pivot, per bearing", { textAnchor: "start", fontWeight: 600 })}
+
+        {text(24, 380, "First hollow shaft: load 1,647 N", { textAnchor: "start", fontSize: 15 })}
+        <rect x="24" y="390" width={1647 * 0.092} height="20" rx="3" fill={C.fail} />
+        {text(24, 434, "Its rating: about 838 N", { textAnchor: "start", fontSize: 15 })}
+        <rect x="24" y="444" width={838 * 0.092} height="20" rx="3" fill={C.soft} />
+
+        {text(24, 500, "1 Dec, 8 am: load 2,842 N (stricter check)", { textAnchor: "start", fontSize: 15 })}
+        <rect x="24" y="510" width={2842 * 0.092} height="20" rx="3" fill={C.teal} />
+        {text(24, 554, "Its rating: 4,300 N, margin 1.51", { textAnchor: "start", fontSize: 15 })}
+        <rect x="24" y="564" width={4300 * 0.092} height="20" rx="3" fill={C.soft} />
+      </svg>
+      <figcaption>
+        My diagram; bearings and shaft diameter to scale. The two loads come from different checks: the first from the smaller
+        load model with no sideways push, the second from the stricter rule. Calculated; ratings from distributor
+        listings.
+      </figcaption>
+    </figure>
+  );
+}
+
+// Knee angle ruler, +14 to +24 degrees.
+export function EndpointFigure() {
+  const x = (deg) => 40 + (deg - 14) * 38;
+  const ticks = [14.2, 16.2, 18.2, 20.2, 22.2];
+  return (
+    <figure className="evidence-figure rnd-figure">
+      <svg viewBox="0 0 460 330" role="img" aria-labelledby="rnd-end-t rnd-end-d">
+        <title id="rnd-end-t">Where the check stopped, and where the knee stops</title>
+        <desc id="rnd-end-d">
+          A ruler of knee angle. Calculated points every 2 degrees end at 22.2 degrees with 77.8 newtons. The knee
+          travels on to 23.6 degrees, where the force is 80.4 newtons.
+        </desc>
+        {text(40, 34, "Knee angle, upper end of travel", { textAnchor: "start", fontWeight: 600 })}
+        <rect x={x(22.2)} y="118" width={x(23.6) - x(22.2)} height="64" fill={C.failMist} />
+        <line x1="24" x2={x(23.6)} y1="150" y2="150" stroke={C.ink} strokeWidth="2.5" />
+        <line x1={x(23.6)} x2={x(23.6)} y1="112" y2="188" stroke={C.fail} strokeWidth="4" />
+        {ticks.map((deg) => (
+          <g key={deg}>
+            <circle cx={x(deg)} cy="150" r="7" fill={C.teal} />
+            {text(x(deg), 186, `${deg}°`, { fontSize: 14, fill: C.soft, dx: deg === 22.2 ? -8 : 0 })}
+          </g>
+        ))}
+        {text(x(22.2) - 8, 106, "Last point checked", { textAnchor: "end", fontSize: 15 })}
+        {text(x(22.2) - 8, 86, "77.8 N", { textAnchor: "end", fontWeight: 600 })}
+        {text(438, 220, "Real end of travel: 23.6°", { textAnchor: "end", fontSize: 15, fill: C.fail })}
+        {text(438, 244, "80.4 N", { textAnchor: "end", fontWeight: 600, fill: C.fail })}
+        <line x1="24" x2="436" y1="268" y2="268" stroke={C.line} />
+        {text(24, 300, "Now: a point every 0.1°, and always both ends.", { textAnchor: "start", fontSize: 15 })}
+      </svg>
+      <figcaption>My diagram, angle to scale. 18 November 2026 design. Calculated.</figcaption>
+    </figure>
+  );
+}
+
+export function AnnotatedPicture({ image, points }) {
+  return (
+    <figure className="evidence-figure rnd-annotated">
+      <div className="rnd-picture">
+        <img src={image.src} alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async" />
+        {points.map((point, index) => (
+          <span
+            className="rnd-dot"
+            aria-hidden="true"
+            key={point.text}
+            style={{ left: `${point.x}%`, top: `${point.y}%` }}
+          >
+            {index + 1}
+          </span>
+        ))}
+      </div>
+      <figcaption>
+        <ol className="rnd-legend">
+          {points.map((point) => (
+            <li key={point.text}>{point.text}</li>
+          ))}
+        </ol>
+        <p>{image.caption}</p>
+      </figcaption>
+    </figure>
+  );
+}

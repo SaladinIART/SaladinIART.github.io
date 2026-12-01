@@ -406,7 +406,7 @@ footer { border-top: 1px solid var(--line); padding-block: 1.8rem; }
 /* ---------- Engineering notes ---------- */
 .note .sec-intro { max-width: 66ch; }
 .note .sec-intro > p + p, .note .sec-intro > .note-table-wrap + p { margin-top: 0.9rem; }
-.note .list li::before { content: "–"; color: var(--teal-deep); }
+.note .list li::before, .rnd .list li::before { content: "–"; color: var(--teal-deep); }
 .note ol.note-steps { counter-reset: step; }
 .note ol.note-steps li { counter-increment: step; padding-left: 1.8rem; }
 .note ol.note-steps li::before {
@@ -986,3 +986,81 @@ footer { border-top: 1px solid var(--line); padding-block: 1.8rem; }
 .space-edl-scene { margin: 0; display: grid; gap: 0.4rem; }
 .space-edl-scene canvas { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; border-radius: 0.7rem; border: 1px solid var(--line); background: #0b0d1d; }
 .space-edl-scene figcaption { font-size: 0.75rem; color: var(--ink-soft); }
+
+/* ── R&D Log ────────────────────────────────────── */
+.rnd-status {
+  list-style: none; display: grid; gap: 1rem; margin-top: 1.8rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+}
+.rnd-status li { border: 1px solid var(--line); border-radius: 0.8rem; background: var(--card); padding: 1.1rem 1.25rem; }
+.rnd-status p { font-size: 0.95rem; line-height: 1.55; color: var(--ink-soft); }
+.rnd-status p + p { margin-top: 0.5rem; }
+.rnd-status .rnd-status-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.2rem 1rem; }
+.rnd-status-head a { font-weight: 600; font-size: 1.08rem; }
+.rnd-status-head span { font-family: var(--mono); font-size: 0.78rem; }
+.rnd-status-next strong, .rnd-lesson strong { color: var(--navy); font-weight: 600; }
+
+.rnd-meta {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.8rem;
+  font-family: var(--mono); font-size: 0.78rem; color: var(--ink-soft);
+}
+.rnd-meta .evidence-chip { white-space: normal; }
+.rnd-lead {
+  display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(1.6rem, 4vw, 3rem);
+  align-items: start; margin-top: clamp(2.4rem, 5vw, 3.6rem);
+}
+.rnd-lead + .rnd-lead { padding-top: clamp(2.4rem, 5vw, 3.6rem); border-top: 1px solid var(--line); }
+.rnd-lead h3 { font-size: 1.35rem; line-height: 1.3; color: var(--navy); margin-top: 0.6rem; font-weight: 600; }
+.rnd-blocks { display: grid; gap: 1.1rem; margin: 1.2rem 0 0; }
+.rnd-blocks dt, .rnd-foot dt, .rnd-entry dt {
+  font-family: var(--mono); font-size: 0.74rem; letter-spacing: 0.06em; color: var(--teal-deep);
+}
+.rnd-blocks dd, .rnd-foot dd, .rnd-entry dd { margin: 0.15rem 0 0; }
+.rnd-blocks dd { color: var(--ink); line-height: 1.65; max-width: 62ch; }
+.rnd-lesson {
+  margin-top: 1.4rem; padding: 0.9rem 1.1rem; border-radius: 0.6rem; background: var(--teal-mist);
+  line-height: 1.55; max-width: 62ch;
+}
+.rnd-foot { display: grid; gap: 0.9rem; margin: 1.3rem 0 0; max-width: 62ch; }
+.rnd-foot dd { color: var(--ink-soft); font-size: 0.92rem; line-height: 1.55; }
+.rnd-figure svg { display: block; width: 100%; height: auto; }
+
+.rnd-study {
+  display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: clamp(1.4rem, 3.5vw, 2.6rem);
+  align-items: start; margin-top: 2rem;
+}
+.rnd-study .rnd-blocks { margin-top: 0; }
+.rnd-picture { position: relative; background: #fff; border-bottom: 1px solid var(--line); }
+.rnd-picture img { max-height: none; }
+.rnd-dot {
+  position: absolute; transform: translate(-50%, -50%); width: 1.6rem; height: 1.6rem; border-radius: 50%;
+  display: grid; place-items: center; background: var(--navy); color: #fff; border: 2px solid #fff;
+  font: 600 0.8rem var(--mono); line-height: 1; overflow-wrap: normal;
+}
+.rnd-legend { padding-left: 1.5rem; display: grid; gap: 0.25rem; margin-bottom: 0.8rem; color: var(--ink); }
+.rnd-legend li::marker { font-family: var(--mono); color: var(--teal-deep); }
+.rnd-sub { margin-top: 2.8rem; font-size: 1.12rem; font-weight: 600; color: var(--navy); }
+.rnd-entries {
+  list-style: none; display: grid; gap: 1rem; margin-top: 1.1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+}
+.rnd-entry { border: 1px solid var(--line); border-radius: 0.8rem; background: var(--card); padding: 1.1rem 1.25rem; }
+.rnd-entry h4 { margin: 0.6rem 0 0; font-size: 1.04rem; line-height: 1.35; color: var(--navy); font-weight: 600; }
+.rnd-entry dl { display: grid; gap: 0.6rem; margin: 0.8rem 0 0; }
+.rnd-entry dd { color: var(--ink-soft); font-size: 0.93rem; line-height: 1.55; }
+.rnd-lessons { list-style: none; margin-top: 2rem; border-top: 1px solid var(--line); }
+.rnd-lessons li {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem 2rem; padding-block: 1.1rem;
+  border-bottom: 1px solid var(--line); line-height: 1.55;
+}
+.rnd-lessons p:first-child { color: var(--ink-soft); }
+.rnd-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 2rem; margin-top: 1.8rem; }
+.rnd-harness { margin-top: 1rem; line-height: 1.6; max-width: 62ch; }
+.rnd-two h3 { font-size: 1.04rem; font-weight: 600; color: var(--navy); margin-bottom: 0.6rem; }
+@media (max-width: 56rem) {
+  .rnd-lead, .rnd-study { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 40rem) {
+  .rnd-lessons li { grid-template-columns: minmax(0, 1fr); }
+  .rnd-dot { width: 1.3rem; height: 1.3rem; font-size: 0.68rem; }
+}
