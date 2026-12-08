@@ -4,8 +4,8 @@
 // main pivots 1.58 worst (front and rear), bogie 1.62, kingpins 1.64; FEA of all 11 checks rerun at 11.69 kg; routes 3.18 mm worst
 // over 216 poses. Dates in the history come from the repository. Entries about earlier revisions say which one.
 // Wording follows JOINT_DECISIONS.md (1 Dec 2026). No prices, no design files.
-// DRAFT 8 Dec 2026 (not approved, not pushed): the simulation phase, 3-8 Dec, from salbotics-explorer 2aa6530
-// (product/rover/E6_SIM_SUMMARY.md). Simulated numbers carry the "simulated" label.
+// Owner approved the simulation-phase update (3-8 Dec, from salbotics-explorer 425aaac, E6_SIM_SUMMARY.md) on
+// 8 Dec 2026 (PR 24). Simulated numbers carry the "simulated" label.
 
 import explorer6Cad from "./img/explorer6-cad.webp";
 import kitCad from "./img/steel-robot-kit-cad.webp";
