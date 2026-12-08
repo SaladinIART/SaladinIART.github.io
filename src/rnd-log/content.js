@@ -4,6 +4,8 @@
 // main pivots 1.58 worst (front and rear), bogie 1.62, kingpins 1.64; FEA of all 11 checks rerun at 11.69 kg; routes 3.18 mm worst
 // over 216 poses. Dates in the history come from the repository. Entries about earlier revisions say which one.
 // Wording follows JOINT_DECISIONS.md (1 Dec 2026). No prices, no design files.
+// DRAFT 8 Dec 2026 (not approved, not pushed): the simulation phase, 3-8 Dec, from salbotics-explorer 2aa6530
+// (product/rover/E6_SIM_SUMMARY.md). Simulated numbers carry the "simulated" label.
 
 import explorer6Cad from "./img/explorer6-cad.webp";
 import kitCad from "./img/steel-robot-kit-cad.webp";
@@ -23,6 +25,7 @@ export const evidenceLabels = {
   calculated: "Calculated",
   fea: "Calculated (computer stress check)",
   "cad-checked": "CAD-checked",
+  simulated: "Simulated",
 };
 
 export const status = [
@@ -36,10 +39,10 @@ export const status = [
   {
     project: "Explorer 6",
     anchor: "explorer-6",
-    date: "Started 15 Nov 2026 · As of 2 Dec 2026",
+    date: "Started 15 Nov 2026 · As of 8 Dec 2026",
     line:
-      "On the computer, every pivot's bearings, every stress-checked part and every arm cable route now meet their own " +
-      "rules. One extra sideways-push check is over its limit on two arm parts (below). Nothing is built.",
+      "On the computer, the design meets its own rules, and the robot's control software has been tested against " +
+      "simulated models of it. Two questions the simulations raised are still open (below). Nothing is built.",
     next: "Load one main pivot sideways and measure how far it tilts.",
   },
 ];
@@ -246,6 +249,11 @@ export const studies = [
       { date: "30 Nov", text: "The pivot redesign started." },
       { date: "1 Dec", text: "Every pivot meets its bearing rule, and the stress checks are rerun." },
       { date: "2 Dec", text: "Cable routes checked and the wiring's weight worked out. All 11 stress checks run again at 11.69 kg." },
+      { date: "3 Dec", text: "Hardware on hold. A hardware emergency stop added, and the three tightest checks given more room: 11.93 kg." },
+      { date: "5 Dec", text: "How the robot is set up, tuned and run drawn as flowcharts, step by step." },
+      { date: "6 Dec", text: "A computer model built from the CAD, its moving checks run, and the robot's real control software run against it. Two problems found (below)." },
+      { date: "7 Dec", text: "Five problems that test found in the software and its test commands fixed. A second simulator set up." },
+      { date: "8 Dec", text: "Four test grounds in a second simulator. Every safety rule checked; one fixed (below)." },
     ],
     next:
       "Load one main pivot sideways and measure the tilt. If it tilts more than the limit to be agreed, the bearing " +
@@ -315,6 +323,48 @@ export const studies = [
           "plate to 1.29 times. The allowed stress is half of yield, so both stay below yield.",
         change: "I accepted it at 1.40 and 1.25 times on 1 December, because stronger arms add weight. The cables then raised it.",
         open: "Gaps between the arms during such a push are not checked.",
+      },
+      {
+        title: "After an emergency stop, the robot would roll down a slope",
+        evidence: "simulated",
+        problem:
+          "With the motor power cut, the wheels turn freely. On a 20° slope the gearboxes' drag is less than gravity's pull, " +
+          "so in the model the robot rolled 411 mm in the first second and was at 2.1 m/s after 3 m.",
+        change:
+          "A brake that shorts the motors when the power is cut was tried in the model. It turns the roll into a 0.1 m/s " +
+          "creep, but doesn't stop it.",
+        open: "What holds the robot on a slope with its power cut is still to be decided. The gearbox drag is estimated.",
+      },
+      {
+        title: "Driving off a kerb is far harder on the wheels than allowed",
+        evidence: "simulated",
+        problem:
+          "The parts are checked for loads up to 3 times the robot's weight. Driving down a 150 mm kerb gave 9.6 to 22.6 " +
+          "times a wheel's normal load in the model, depending on the speed and how the tyre is modelled.",
+        change: "Nothing yet. The 3 g rule was meant for bumps, not drops.",
+        open: "How the robot should go down a kerb is still to be decided.",
+      },
+      {
+        title: "With the body lowered, the lasers saw the floor as an obstacle",
+        evidence: "simulated",
+        problem:
+          "Lowering the body tips its nose down about 8°. The front lasers then met the floor 0.45 to 0.53 m ahead, nearer " +
+          "than the point where the software starts ignoring the floor, so the robot kept stopping on a bare floor.",
+        change:
+          "The floor point for a lowered body moved to 0.45 m. Because a full-speed stop needs more room than that, the " +
+          "robot now slows to 0.15 m/s whenever the body is lowered.",
+        open: "Real lasers on a real floor may read differently.",
+      },
+      {
+        title: "Two simulators disagree on the kerb climb",
+        evidence: "simulated",
+        problem:
+          "In one simulator the robot climbs a 150 mm kerb in about 6 seconds. In the other, the front wheels stall " +
+          "against the kerb at the motors' current limit.",
+        change:
+          "I kept both results instead of tuning one to match the other. The likely cause is the motor's push being close " +
+          "to what the front wheel needs, but that isn't proven.",
+        open: "Only a real kerb will settle it.",
       },
       {
         title: "Reliability won over the weight targets",
