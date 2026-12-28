@@ -50,8 +50,10 @@ export const assembly = [
       "The brackets got side walls and a second row of bolts. The arms became aluminium box tubes, bolted between plates. There is no " +
       "welding. The rear arm now bends 2.0 mm, on a robot that is about 50 % heavier than the first one checked.",
     honest:
-      "I also changed a rule here. Parts had to bend less than 1 mm, and the new arms still didn't manage that. For the arms, I replaced it with what it was " +
-      "meant to protect: every moving gap must stay at least 3 mm wide under load. The smallest is now 3.82 mm. The stress limit didn't move.",
+      "I replaced a limit here, after the arms had failed it. Parts may bend 1 mm at most. The new arms still bent more, and making them stiffer meant more " +
+      "weight. But that limit was a stand-in: what matters is that moving parts never touch. So for the arms I now check the gaps themselves. Each must stay " +
+      "at least 3 mm wide under load, and the smallest is 3.82 mm. Every other part keeps the 1 mm limit. The stress limit didn't move for any part, even " +
+      "though the rear arm goes over it when I add a sideways push. Decision 7 covers that.",
     lesson: "Shape beats thickness. A closed box resists twist far better than a flat plate of the same metal.",
     proof: [
       { label: "Decision D-035, box tubes", href: decision("d-035-2026-11-26-box-tube-arms-with-bolted-sandwich-joints-owner") },
