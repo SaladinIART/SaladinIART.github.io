@@ -3,17 +3,20 @@
 // Every number comes from the public repository at EVIDENCE_COMMIT (E6_TECHNICAL_REPORT.md, E6_LOOKOUT_CHECKS.md, E6_FLOOR_LOGIC.md,
 // E6_BRAKE_STUDY.md, E6_SIM_CHECKS.md, E6_GAPS.md and docs/DECISIONS.md). Links are pinned to that commit so the text and its
 // proof can't drift apart. Nothing here is measured. No prices.
+// Decision 9, the map pack (28 Dec 2026), has its proof at MAP_COMMIT: E6_MAP_PACK.md, D-049 and sim/out/e6_map_proof.json.
 
 const EVIDENCE_COMMIT = "f40dac0";
+const MAP_COMMIT = "1f8de27";
 const repo = "https://github.com/SaladinIART/salbotics-explorer";
 export const fileLink = (path) => `${repo}/blob/${EVIDENCE_COMMIT}/${path}`;
+const mapLink = (path) => `${repo}/blob/${MAP_COMMIT}/${path}`;
 const rover = (path) => fileLink(`product/rover/${path}`);
 
 export const repoLink = { label: "Explorer 6 on GitHub", href: repo };
 
 export const decisionsIntro =
   "Finding a fault is the easy half. The harder half is choosing when two good reasons point in opposite directions, and " +
-  "the information is incomplete. These are the eight choices that shaped Explorer 6. Each one shows what I turned down, " +
+  "the information is incomplete. These are the nine choices that shaped Explorer 6. Each one shows what I turned down, " +
   "what my choice cost, and what would make me reopen it. I made the decisions; AI tools helped with the sums, the " +
   "simulations and the drafts.";
 
@@ -221,17 +224,18 @@ export const decisions = [
     ],
     why:
       "The sideways push is an assumed worst case on top of an assumed shock of three times the robot's weight. The rear arm " +
-      "reaches 1.45 times the allowed stress and the bogie plate 1.29 times. Since the allowed stress is half the yield " +
-      "strength, they could take roughly 1.4 and 1.5 times that load before they bend. That's less reserve than I like, but it is reserve. " +
+      "reaches 1.48 times the allowed stress and the bogie plate 1.32 times. Since the allowed stress is half the yield " +
+      "strength, they could take roughly 1.3 and 1.5 times that load before they bend. That's less reserve than I like, but it is reserve. " +
       "I did replace a different limit for the arms, the one on bending, because I could check the gaps it stood for. The stress limit isn't a stand-in for anything, so it stays.",
     result: "The exception is on record with its numbers, and it isn't hidden behind a page of passed checks.",
     cost:
-      "Less room for what I haven't calculated: fatigue, a bad hole, or a harder knock. The check was also last run at " +
-      "11.69 kg, and the robot has gained about 0.3 kg since.",
+      "Less room for what I haven't calculated: fatigue, a bad hole, or a harder knock. When I accepted them they were at " +
+      "1.45 and 1.29 times. The robot has gained weight since, and on 28 December the same check gave these higher numbers.",
     reopen: "It must be run again at the final weight before any arm is cut. If either part gets close to yield, it gets stronger.",
     lesson: "If you accept a risk, write down how big it is and what would change your mind. Otherwise you've only forgotten it.",
     proof: [
       { label: "Decision D-039, with the accepted exception", href: fileLink("docs/DECISIONS.md#d-039-2026-11-29-cables-cross-the-arm-pivot-through-a-hollow-pivot-shaft-owner-grill-at-cp-h3") },
+      { label: "The new numbers, 28 December", href: `${repo}/blob/38b9189/product/rover/E6_MANUFACTURING.md#6-is-it-still-strong-enough` },
     ],
   },
   {
@@ -257,5 +261,43 @@ export const decisions = [
     reopen: "Nothing to reopen. Backups now go to a different place from the work, every week, and a restore has been tested.",
     lesson: "A backup on the same drive as the work isn't a backup. And if you can't rebuild your tools, they need saving too.",
     proof: [{ label: "Tool and project problems, in the technical report", href: rover("E6_TECHNICAL_REPORT.md#8-simulation-tool-and-project-problems") }],
+  },
+  {
+    id: "map-module",
+    figure: "map",
+    date: "28 Dec 2026",
+    evidence: "simulated",
+    title: "Add a map, but keep it away from the safety stops",
+    conflict:
+      "Watching a robot draw a map and find itself on it is a good lesson. It needs a lidar, a sensor that measures distance all " +
+      "around. The cheapest place to connect one is the last free pin of the controller that also runs the safety stops.",
+    choice:
+      "The lidar became an optional module with its own small Wi-Fi board. It takes only power from the robot and sends its " +
+      "readings to a laptop, which draws the map. No safety stop uses it.",
+    options: [
+      { name: "Connect it to the robot's controller", verdict: "Rejected. One board less, but more work beside the safety code, and the pin is needed by other versions in the kit." },
+      { name: "Turn one of the small lasers round and round", verdict: "Rejected. One look around would take about 12 seconds, and the robot moves too far in that time." },
+      { name: "Use a well-known mapping program", verdict: "Not now. It's far better tested than mine, but it needs the ROS 2 set-up that was lost with the drive." },
+      { name: "A separate module and a small mapping program", verdict: "Chosen. Without the module, the robot is exactly what it was.", chosen: true },
+    ],
+    why:
+      "A lidar like this sees only at one height, so it misses feet and floor edges. If people believed it protected them, the robot " +
+      "would be less safe with it than without it. Keeping it separate also means that adding or removing it never puts the safety " +
+      "stops back in question.",
+    result:
+      "In five simulated drives of 23 m through a furnished flat, the wheels alone ended 9 to 16 cm off, and the map at most 2.1 cm. " +
+      "Started at 50 random spots on a saved map, the robot found its place every time. Between two rooms that look the same, it " +
+      "says \"not sure\" until it sees something that tells them apart.",
+    cost:
+      "One more board, a mapping program that only I have tested, and running time: about 4.6 hours instead of 6.2, calculated. The module " +
+      "also shares the robot's Wi-Fi with the drive commands. If that link gets too busy, the robot stops when it doesn't need to.",
+    reopen:
+      "A real lidar that sends its data differently: the format I used comes from its maker's software for two sister models. Needless stops " +
+      "while the module is sending. Or one wrong place shown as sure.",
+    lesson: "An option should be able to fail, or be left at home, without changing anything the basic machine promises.",
+    proof: [
+      { label: "The map pack, with every result and limit", href: mapLink("product/rover/E6_MAP_PACK.md") },
+      { label: "Decision D-049", href: mapLink("docs/DECISIONS.md#d-049-2026-12-28-the-map-pack-an-optional-lidar-module-for-the-kit-owner-grill") },
+    ],
   },
 ];
