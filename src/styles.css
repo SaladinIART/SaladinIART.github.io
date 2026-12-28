@@ -1111,3 +1111,15 @@ footer { border-top: 1px solid var(--line); padding-block: 1.8rem; }
 .rnd-history li { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 1rem; padding: 0.55rem 0; border-bottom: 1px solid var(--line-2); }
 .rnd-history strong { font-variant-numeric: tabular-nums; }
 @media (max-width: 520px) { .rnd-history li { grid-template-columns: minmax(0, 1fr); gap: 0.1rem; } }
+
+/* Space page: 2027 and beyond */
+.space-outlook-dates li { grid-template-columns: 6rem 1fr; }
+.space-outlook-dates .space-mini-year { font-size: 0.78rem; }
+.space-outlook-dates .space-chip { margin-inline: 0.25rem; }
+.space-outlook-legend { list-style: none; margin-top: 0.9rem; display: grid; gap: 0.5rem; color: var(--ink-soft); font-size: 0.88rem; line-height: 1.5; }
+.space-outlook-year { font: 600 1.5rem var(--mono); color: var(--teal-deep); }
+.space-outlook-list { list-style: none; display: grid; gap: 0.6rem; color: var(--ink-soft); font-size: 0.93rem; line-height: 1.5; }
+.space-outlook-list > li { padding-top: 0.6rem; border-top: 1px solid var(--line); }
+@media (max-width: 30rem) {
+  .space-outlook-dates li { grid-template-columns: 1fr; gap: 0.15rem; }
+}

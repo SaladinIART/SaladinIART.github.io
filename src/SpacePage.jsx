@@ -44,8 +44,9 @@ import {
   rockScience,
   staysOnMars,
 } from "./spaceGuide";
+import { outlook, outlookReferences } from "./spaceOutlook";
 
-const allReferences = [...spaceReferences, ...extraReferences, ...curiosityReferences, ...guideReferences];
+const allReferences = [...spaceReferences, ...extraReferences, ...curiosityReferences, ...guideReferences, ...outlookReferences];
 
 const toc = [
   { id: "overview", label: "Overview" },
@@ -60,6 +61,7 @@ const toc = [
   { id: "stays-on-mars", label: "What stays on Mars" },
   { id: "mangalyaan", label: "India's Mangalyaan" },
   { id: "advances", label: "2026's big advances" },
+  { id: "outlook", label: "2027 and beyond" },
   { id: "artemis", label: "Artemis and the Moon" },
   { id: "logistics", label: "How SpaceX changed logistics" },
   { id: "ai-ops", label: "AI in space operations" },
@@ -564,6 +566,29 @@ function EnergyBudget({ budget }) {
   );
 }
 
+function OutlookChip({ flying }) {
+  return (
+    <span className={`space-chip space-chip-${flying ? "active" : "planned"}`}>{flying ? "On its way" : "Target"}</span>
+  );
+}
+
+function OutlookDates({ items, chips = false }) {
+  return (
+    <ol className="space-mini-timeline space-mini-wide space-outlook-dates">
+      {items.map((item) => (
+        <li key={item.title}>
+          <span className="space-mini-year">{item.when}</span>
+          <span>
+            <strong className="space-mini-title">{item.title}.</strong> {chips && <OutlookChip flying={item.flying} />}{" "}
+            {item.body}
+            <Refs ids={item.refs} />
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 export default function SpacePage() {
   return (
     <div id="top" className="space-page">
@@ -578,7 +603,7 @@ export default function SpacePage() {
                 <p className="kicker">{spaceHero.kicker}</p>
                 <h1>{spaceHero.title}</h1>
                 <p className="sub">{spaceHero.sub}</p>
-                <p className="space-updated">Last checked {spaceMeta.updated}.</p>
+                <p className="space-updated">Last updated {spaceMeta.updated}. <a href="#outlook">See what is planned for 2027 and beyond</a>.</p>
               </div>
               <SpacePhoto photo={spacePhotos.hero} />
             </div>
@@ -946,6 +971,60 @@ export default function SpacePage() {
             </div>
           </Section>
 
+          <Section id="outlook" label={outlook.label} title={outlook.title}>
+            <p className="sec-intro">{outlook.intro}</p>
+            <h3 className="space-subhead">{outlook.newsTitle}</h3>
+            <OutlookDates items={outlook.news} />
+            <h3 className="space-subhead">{outlook.yearTitle}</h3>
+            <ul className="space-outlook-legend">
+              {outlook.legend.map((entry) => (
+                <li key={entry.text}>
+                  <OutlookChip flying={entry.flying} /> {entry.text}
+                </li>
+              ))}
+            </ul>
+            <OutlookDates items={outlook.year} chips />
+            <h3 className="space-subhead">{outlook.undatedTitle}</h3>
+            <ul className="space-card-grid space-rock-grid">
+              {outlook.undated.map((item) => (
+                <li className="space-card" key={item.title}>
+                  <strong className="space-card-title">{item.title}</strong>
+                  <span className="space-card-body">
+                    {item.body}
+                    <Refs ids={item.refs} />
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <h3 className="space-subhead">{outlook.beyondTitle}</h3>
+            <ul className="space-card-grid space-rock-grid">
+              {outlook.beyond.map((group) => (
+                <li className="space-card" key={`${group.year} ${group.theme}`}>
+                  <span className="space-outlook-year">{group.year}</span>
+                  <strong className="space-card-title">{group.theme}</strong>
+                  <ul className="space-outlook-list">
+                    {group.items.map((item) => (
+                      <li key={item.text}>
+                        {item.text}
+                        <Refs ids={item.refs} />
+                        {item.flying && (
+                          <>
+                            {" "}
+                            <OutlookChip flying />
+                          </>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              ))}
+            </ul>
+            <p className="space-callout">
+              {outlook.baseNote}
+              <Refs ids={outlook.baseRefs} />
+            </p>
+          </Section>
+
           <Section id="artemis" label={artemis.label} title={artemis.title}>
             <p className="sec-intro">
               {artemis.intro}
@@ -1222,7 +1301,8 @@ export default function SpacePage() {
 
           <Section id="references" label="sources" title="References.">
             <p className="sec-intro">
-              Facts were checked against these pages on {spaceMeta.updated}. Space plans change often, so treat future
+              Mission news and future plans were checked against these pages on {spaceMeta.updated}; the background
+              sections were last checked on 29 November 2026. Space plans change often, so treat future
               dates as targets, not promises. Photos load from Wikimedia Commons (ESA, ISRO, CNSA, CNES and other
               open-licence images) and, for NASA's own rovers, from NASA's public image library. Each photo is
               credited with its author and licence underneath. Diagrams and rover sketches are Salbotics

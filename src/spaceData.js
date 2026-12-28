@@ -2,19 +2,19 @@
 // Every fact carries reference numbers that point into `spaceReferences` below.
 
 export const spaceMeta = {
-  title: "Space Exploration in 2026 | Salbotics",
+  title: "Space Exploration: 2026, 2027 and Beyond | Salbotics",
   description:
-    "Where space exploration stands at the end of 2026: Mars rovers and how they are powered, how Curiosity " +
+    "Where space exploration stands at the end of 2026 and what is planned for 2027 and beyond: Mars rovers and how they are powered, how Curiosity " +
     "launched, landed and works on Mars, Artemis II, Mangalyaan, agency budgets, Malaysia's MYSA and films, with sources.",
-  updated: "29 November 2026",
+  updated: "28 December 2026",
 };
 
 export const spaceHero = {
   kicker: "Space exploration · status at the end of 2026",
   title: "Where space exploration stands right now.",
   sub:
-    "A plain-language guide to the robots on Mars, the year's biggest missions, and what each major space " +
-    "agency is working on. Every fact links to its source, and dates say when it was last confirmed.",
+    "A plain-language guide to the robots on Mars, the year's biggest missions, what each major space agency " +
+    "is working on, and what is planned for 2027 and beyond. Every fact links to its source, and dates say when it was last confirmed.",
 };
 
 // Stat tiles shown under the hero.
@@ -64,7 +64,7 @@ export const rovers = [
     agency: "NASA",
     site: "Gale crater",
     from: 2012.6,
-    to: 2026.92,
+    to: 2026.99,
     state: "active",
     note:
       "Nuclear-powered, car-sized lab climbing Mount Sharp. In early 2026 it finished months of work on " +
@@ -88,12 +88,12 @@ export const rovers = [
     agency: "NASA",
     site: "Jezero crater",
     from: 2021.13,
-    to: 2026.92,
+    to: 2026.99,
     state: "active",
     note:
-      "Collecting rock cores for a future return to Earth. Science is paused while engineers fix its UHF " +
-      "radios (see below).",
-    refs: [5, 6, 8],
+      "Collecting rock cores for a future return to Earth. Back to normal work in December 2026 after a " +
+      "month-long radio fault (see below).",
+    refs: [5, 6, 138],
   },
   {
     name: "IDEFIX",
@@ -146,7 +146,7 @@ export const signalDelay = {
 
 export const marsNow = {
   label: "mars, right now",
-  title: "Two rovers, one paused, and a sample return being rethought.",
+  title: "Two working rovers, one lost orbiter, and a sample return being rethought.",
   paragraphs: [
     {
       text:
@@ -161,10 +161,10 @@ export const marsNow = {
       text:
         "On 30 October 2026 Perseverance's main UHF radio, which relays large data through Mars orbiters, " +
         "stopped answering. The backup radio then transmitted at only about half power, so NASA stopped using " +
-        "both. The rover is stable and talks to Earth directly over its slower X-band link, but science and new " +
-        "images are paused. NASA hoped to resume by the end of November. In the same weeks, the Mars Odyssey " +
-        "orbiter, 25 years in service, had a reaction wheel stop and paused its own science.",
-      refs: [8],
+        "both and paused science. Work restarted on 1 December, and the main radio was back in normal use on 9 " +
+        "December. The Mars Odyssey orbiter was not so lucky: a reaction wheel failed, its fuel was almost gone, " +
+        "and NASA ended its mission on 7 December after 25 years.",
+      refs: [8, 137, 138],
     },
     {
       text:
@@ -194,27 +194,27 @@ export const advances = {
     },
     {
       tag: "Reusable rockets",
-      title: "Starship reaches orbit and deploys satellites",
+      title: "Starship reaches orbit and is caught whole",
       body:
         "SpaceX flew the larger Version 3 Starship for the first time in May 2026, and the upper stage reached " +
-        "orbit in July. On Flight 15, on 13 November, the ship released 26 Starlink satellites in orbit. The " +
-        "planned catch of the booster by the launch tower's arms was called off and it splashed down instead. " +
-        "The ship was due back the next day for the first ever attempt to catch an upper stage.",
+        "orbit in September, on Flight 14. On Flight 15, in November, the launch tower's arms caught the ship, the " +
+        "first catch of an upper stage, after the booster catch was called off. On Flight 16, on 21 and 22 " +
+        "December, the tower caught both the booster and the ship.",
       why:
         "A fully reusable heavy rocket would cut launch costs sharply. NASA's Moon lander version also needs " +
         "in-orbit refuelling, about ten tanker flights per landing, which has not been demonstrated yet.",
-      refs: [3, 4, 19],
+      refs: [3, 4, 19, 140],
     },
     {
       tag: "Sample return",
-      title: "China reaches a quasi-moon asteroid",
+      title: "China samples a quasi-moon asteroid",
       body:
         "Tianwen-2, launched in May 2025, arrived at asteroid Kamo'oalewa in July 2026 after about 400 days and " +
         "a billion kilometres. Kamo'oalewa travels alongside Earth around the Sun and may be a piece knocked off " +
-        "the Moon. The probe can collect samples by touching, hovering or anchoring, and is due to drop them " +
-        "back to Earth in late 2027.",
+        "the Moon. On 5 December the probe touched down briefly and collected material, which is due back on " +
+        "Earth in late 2027.",
       why: "A sample would test the idea that some near-Earth asteroids are fragments of the Moon.",
-      refs: [12, 14],
+      refs: [12, 14, 135],
     },
     {
       tag: "Mars moons",
@@ -228,13 +228,23 @@ export const advances = {
     },
     {
       tag: "Planetary defence",
-      title: "Hera arrives at the asteroid DART hit",
+      title: "Hera reaches the asteroid DART hit",
       body:
         "In 2022 NASA's DART spacecraft hit the small moonlet Dimorphos and shortened its orbit around Didymos by " +
-        "33 minutes, the first time people moved an asteroid. ESA's Hera, launched in October 2024, is due to " +
-        "enter orbit around the pair in December 2026 to measure the crater and Dimorphos's mass.",
+        "33 minutes, the first time people moved an asteroid. ESA's Hera, launched in October 2024, sent close-ups " +
+        "of the crater in November 2026. In December it was 27 km away and moving in to between 13 and 25 km " +
+        "for detailed study.",
       why: "Those measurements show how much push a real asteroid deflection would need.",
-      refs: [15],
+      refs: [15, 113, 168],
+    },
+    {
+      tag: "Mercury",
+      title: "BepiColombo reaches Mercury after eight years",
+      body:
+        "The European and Japanese mission entered orbit on 21 November 2026 and split into its two orbiters on 9 " +
+        "December. Both begin science in April 2027.",
+      why: "It is the first mission to study Mercury with two spacecraft at once.",
+      refs: [139, 169],
     },
   ],
 };
@@ -248,42 +258,42 @@ export const agencies = [
     country: "United States",
     now:
       "Artemis II flew in April 2026. Artemis III is now a 2027 test in Earth orbit, docking Orion with the " +
-      "commercial Moon landers, and the first landing moves to Artemis IV in early 2028. The Lunar Gateway " +
+      "commercial Moon landers, and its rocket is already in pad tests. The first landing moves to Artemis IV in early 2028. The Lunar Gateway " +
       "station was cancelled in March 2026. On Mars, two rovers are still working.",
     milestones: [
       { year: 2026.25, label: "Artemis II Moon flyby", done: true },
       { year: 2027.5, label: "Artemis III docking test" },
       { year: 2028.1, label: "Artemis IV landing" },
     ],
-    refs: [1, 2, 9],
+    refs: [1, 2, 9, 141],
   },
   {
     name: "CNSA",
     country: "China",
     now:
-      "China launched 92 times in 2025. Tianwen-2 is surveying asteroid Kamo'oalewa, the Chang'e-7 lunar south " +
-      "pole mission was planned for 2026, and Tianwen-3 aims to return Mars samples, launching around 2028.",
+      "China launched 92 times in 2025. Tianwen-2 collected a sample from asteroid Kamo'oalewa in December 2026. The " +
+      "Chang'e-7 lunar south pole mission slipped from 2026 to 2027, and Tianwen-3 aims to return Mars samples, launching around 2028.",
     milestones: [
-      { year: 2026.5, label: "Tianwen-2 at asteroid", done: true },
+      { year: 2026.93, label: "Tianwen-2 takes sample", done: true },
       { year: 2027.9, label: "Asteroid sample lands" },
       { year: 2028.9, label: "Tianwen-3 to Mars" },
       { year: 2031, label: "Mars samples home" },
     ],
-    refs: [12, 13, 14, 22],
+    refs: [13, 14, 135, 152],
   },
   {
     name: "ESA",
     country: "Europe",
     now:
-      "Hera reached the Didymos asteroid pair and on 25 November 2026 sent close-ups of the crater DART left, and BepiColombo, built with JAXA, was due to " +
-      "enter orbit around Mercury in November 2026. The Rosalind Franklin Mars rover now has a 2028 launch " +
+      "Hera reached the Didymos asteroid pair and on 25 November 2026 sent close-ups of the crater DART left, and BepiColombo, built with JAXA, " +
+      "entered orbit around Mercury on 21 November. The Plato planet-hunting telescope is due to launch in April 2027. The Rosalind Franklin Mars rover now has a 2028 launch " +
       "with NASA help, after Europe ended its partnership with Russia.",
     milestones: [
       { year: 2026.9, label: "Hera at Didymos", done: true },
-      { year: 2028.5, label: "Rosalind Franklin launch" },
+      { year: 2028.8, label: "Rosalind Franklin launch" },
       { year: 2030.5, label: "Rover lands on Mars" },
     ],
-    refs: [15, 16, 22, 113],
+    refs: [16, 113, 139, 147],
   },
   {
     name: "JAXA",
@@ -303,15 +313,15 @@ export const agencies = [
     name: "ISRO",
     country: "India",
     now:
-      "India's first uncrewed Gaganyaan test, carrying the robot Vyommitra, is set for December 2026, with " +
-      "crewed flights no earlier than 2027. A Bharatiya Antariksh Station module was approved in 2024, and " +
-      "Chandrayaan-4 lunar sample return is planned for 2027 to 2028.",
+      "India's first uncrewed Gaganyaan test slipped from December 2026 to February 2027 or later, and the first " +
+      "crewed flight is now scheduled for 2028. The first Bharatiya Antariksh Station module and the " +
+      "Chandrayaan-4 lunar sample return are also targeted for 2028.",
     milestones: [
-      { year: 2026.95, label: "Gaganyaan G1 (uncrewed)" },
-      { year: 2027.6, label: "First crewed flight (NET)" },
-      { year: 2028.2, label: "Chandrayaan-4" },
+      { year: 2027.12, label: "Gaganyaan-1 (uncrewed)" },
+      { year: 2028.3, label: "First crewed flight" },
+      { year: 2028.9, label: "First station module" },
     ],
-    refs: [10, 11, 22],
+    refs: [144, 145, 154, 155],
   },
   {
     name: "MYSA",
