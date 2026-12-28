@@ -224,17 +224,18 @@ export const decisions = [
     ],
     why:
       "The sideways push is an assumed worst case on top of an assumed shock of three times the robot's weight. The rear arm " +
-      "reaches 1.45 times the allowed stress and the bogie plate 1.29 times. Since the allowed stress is half the yield " +
-      "strength, they could take roughly 1.4 and 1.5 times that load before they bend. That's less reserve than I like, but it is reserve. " +
+      "reaches 1.48 times the allowed stress and the bogie plate 1.32 times. Since the allowed stress is half the yield " +
+      "strength, they could take roughly 1.3 and 1.5 times that load before they bend. That's less reserve than I like, but it is reserve. " +
       "I did replace a different limit for the arms, the one on bending, because I could check the gaps it stood for. The stress limit isn't a stand-in for anything, so it stays.",
     result: "The exception is on record with its numbers, and it isn't hidden behind a page of passed checks.",
     cost:
-      "Less room for what I haven't calculated: fatigue, a bad hole, or a harder knock. The check was also last run at " +
-      "11.69 kg, and the robot has gained about 0.3 kg since.",
+      "Less room for what I haven't calculated: fatigue, a bad hole, or a harder knock. When I accepted them they were at " +
+      "1.45 and 1.29 times. The robot has gained weight since, and on 28 December the same check gave these higher numbers.",
     reopen: "It must be run again at the final weight before any arm is cut. If either part gets close to yield, it gets stronger.",
     lesson: "If you accept a risk, write down how big it is and what would change your mind. Otherwise you've only forgotten it.",
     proof: [
       { label: "Decision D-039, with the accepted exception", href: fileLink("docs/DECISIONS.md#d-039-2026-11-29-cables-cross-the-arm-pivot-through-a-hollow-pivot-shaft-owner-grill-at-cp-h3") },
+      { label: "The new numbers, 28 December", href: `${repo}/blob/38b9189/product/rover/E6_MANUFACTURING.md#6-is-it-still-strong-enough` },
     ],
   },
   {

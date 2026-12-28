@@ -18,7 +18,7 @@ import capAfter from "./img/e6-cap-after.webp";
 import capBefore from "./img/e6-cap-before.webp";
 import { fileLink } from "./decisions";
 
-const FIX_COMMIT = "1ac6719";
+const FIX_COMMIT = "38b9189";
 const fixLink = (path) => `https://github.com/SaladinIART/salbotics-explorer/blob/${FIX_COMMIT}/${path}`;
 const decision = (anchor) => fileLink(`docs/DECISIONS.md#${anchor}`);
 
