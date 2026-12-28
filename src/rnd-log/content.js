@@ -6,6 +6,8 @@
 // Wording follows JOINT_DECISIONS.md (1 Dec 2026). No prices, no design files.
 // Owner approved the simulation-phase update (3-8 Dec, from salbotics-explorer 425aaac, E6_SIM_SUMMARY.md) on
 // 8 Dec 2026 (PR 24). Simulated numbers carry the "simulated" label.
+// Owner approved the update of 28 Dec 2026 (from salbotics-explorer f40dac0, v1.1): decisions.js, assembly.js, status, history,
+// entries, limits. Each decision links to its proof in the public repository.
 
 import explorer6Cad from "./img/explorer6-cad.webp";
 import kitCad from "./img/steel-robot-kit-cad.webp";
@@ -15,7 +17,7 @@ export const intro = {
   title: "What went wrong in my designs, and what I changed.",
   sub:
     "I'm designing two robots: a small steel robot kit and a six-wheel rover called Explorer 6. This page shows " +
-    "the problems the checks found, the decisions that followed, and what I still don't know.",
+    "the problems the checks found, the hard choices that followed, and what I still don't know.",
   boundary:
     "Neither robot has been built or measured. The results here come from calculations, 3D models and computer " +
     "checks, and each one says which.",
@@ -26,6 +28,7 @@ export const evidenceLabels = {
   fea: "Calculated (computer stress check)",
   "cad-checked": "CAD-checked",
   simulated: "Simulated",
+  record: "From the project record",
 };
 
 export const status = [
@@ -39,11 +42,11 @@ export const status = [
   {
     project: "Explorer 6",
     anchor: "explorer-6",
-    date: "Started 15 Nov 2026 · As of 8 Dec 2026",
+    date: "Started 15 Nov 2026 · As of 28 Dec 2026",
     line:
-      "On the computer, the design meets its own rules, and the robot's control software has been tested against " +
-      "simulated models of it. Two questions the simulations raised are still open (below). Nothing is built.",
-    next: "Load one main pivot sideways and measure how far it tilts.",
+      "Now a teaching robot, for polytechnic and university students. Version 1.1 stops for low things, floor edges and walls " +
+      "behind it, in the simulator. The drawings, software and test results are public. Nothing is built.",
+    next: "One motor and one wheel on a bench: measure torque, current and heat.",
   },
 ];
 
@@ -222,7 +225,7 @@ export const studies = [
         "CAD picture of a six-wheel rover: a grey box body with arms on each side, a red bar across the top, blue " +
         "steering servos above four corner wheels, green motors at every wheel and orange cables along the arms.",
       caption:
-        "CAD picture, 2 Dec 2026 revision. Not a photo: the rover has not been built. Arm cables are drawn straight between " +
+        "CAD picture, 2 Dec 2026 revision. Not a photo: the rover has not been built. The emergency stop and the floor sensors came later and aren't shown. Arm cables are drawn straight between " +
         "their clips; the wires inside the body aren't drawn.",
     },
     points: [
@@ -237,7 +240,7 @@ export const studies = [
     decision:
       "Each arm is split at its pivot into two parts with a powered actuator between them. Changing the arm's shape " +
       "is how the body moves up or down against the wheels.",
-    parts: "Parts list: held back until it is reviewed. It now lists the redesigned bearings, but several items are still unconfirmed.",
+    parts: "The parts list is in the public repository. It's a plan, not a shopping list: several items are still unconfirmed.",
     history: [
       { date: "15 Nov 2026", text: "Design started: six wheels on a rocker-bogie, and the first climbing sums." },
       { date: "17 Nov", text: "First CAD, then the powered knees." },
@@ -254,10 +257,14 @@ export const studies = [
       { date: "6 Dec", text: "A computer model built from the CAD, its moving checks run, and the robot's real control software run against it. Two problems found (below)." },
       { date: "7 Dec", text: "Five problems that test found in the software and its test commands fixed. A second simulator set up." },
       { date: "8 Dec", text: "Four test grounds in a second simulator. Every safety rule checked; one fixed (below)." },
+      { date: "16 Dec", text: "The external drive failed. The project was rebuilt from its online copy, without the second simulator." },
+      { date: "25 Dec", text: "Rebuild finished. A review found ten gaps in the software, its tests and its set-up steps. Nine were closed. The robot got a clear job: teaching. Three simulator lessons written." },
+      { date: "27 Dec", text: "Version 1.1: four floor sensors chosen, placed in the CAD and tested in the simulator with the robot's own software. 11.98 kg." },
+      { date: "28 Dec", text: "Learners will drive only in the flat-floor mode, because the other modes only warn about a foot." },
     ],
     next:
-      "Load one main pivot sideways and measure the tilt. If it tilts more than the limit to be agreed, the bearing " +
-      "spacing reopens. Five minutes of slope climbing with the motor's temperature recorded comes after that.",
+      "One motor, one driver and one wheel on a bench. Torque, current and five minutes of heat, because almost every other " +
+      "number depends on them. Then one main pivot is loaded sideways to measure its tilt.",
     entries: [
       {
         title: "Lifting the body needed a change of shape",
@@ -267,22 +274,6 @@ export const studies = [
           "On the 18 November geometry, powered knees move the pivot height by +28.8 or −34.3 mm on modelled flat " +
           "ground.",
         open: "Getting off a real ridge is untested.",
-      },
-      {
-        title: "Six of ten parts failed the shock check",
-        evidence: "fea",
-        problem: "Six of ten parts failed an assumed 3 g check. Bent edges on the arms had to stop where the load peaks.",
-        change: "U-shaped heads passed. The arms became box tubes.",
-        open: "The 3 g load is an assumption.",
-      },
-      {
-        title: "Lighter motors were turned down",
-        evidence: "calculated",
-        problem:
-          "At 9.1 kg, a 20° slope needs 4.3 kg·cm per wheel. Both lighter gear ratios are limited to 4 kg·cm of " +
-          "continuous load by their supplier.",
-        change: "The heavier motors stayed, and the 9.1 kg target was withdrawn.",
-        open: "Motor heating isn't measured.",
       },
       {
         title: "There was no safe path for the cables",
@@ -316,33 +307,15 @@ export const studies = [
         open: "No cable has been made or weighed.",
       },
       {
-        title: "A sideways push goes past the limit on two arm parts",
-        evidence: "fea",
-        problem:
-          "The arms' own rule had no sideways push. Adding one takes the rear arm to 1.45 times its allowed stress and the bogie " +
-          "plate to 1.29 times. The allowed stress is half of yield, so both stay below yield.",
-        change: "I accepted it at 1.40 and 1.25 times on 1 December, because stronger arms add weight. The cables then raised it.",
-        open: "Gaps between the arms during such a push are not checked.",
-      },
-      {
-        title: "After an emergency stop, the robot would roll down a slope",
-        evidence: "simulated",
-        problem:
-          "With the motor power cut, the wheels turn freely. On a 20° slope the gearboxes' drag is less than gravity's pull, " +
-          "so in the model the robot rolled 411 mm in the first second and was at 2.1 m/s after 3 m.",
-        change:
-          "A brake that shorts the motors when the power is cut was tried in the model. It turns the roll into a 0.1 m/s " +
-          "creep, but doesn't stop it.",
-        open: "What holds the robot on a slope with its power cut is still to be decided. The gearbox drag is estimated.",
-      },
-      {
         title: "Driving off a kerb is far harder on the wheels than allowed",
         evidence: "simulated",
         problem:
-          "The parts are checked for loads up to 3 times the robot's weight. Driving down a 150 mm kerb gave 9.6 to 22.6 " +
+          "The parts are checked for loads up to 3 times the robot's weight. Driving down a 150 mm kerb gave 9.2 to 22.7 " +
           "times a wheel's normal load in the model, depending on the speed and how the tyre is modelled.",
-        change: "Nothing yet. The 3 g rule was meant for bumps, not drops.",
-        open: "How the robot should go down a kerb is still to be decided.",
+        change:
+          "The parts stay as they are, because the 3 g rule was meant for bumps, not drops. The rule is now: never drive off a kerb. Since " +
+          "version 1.1 the simulated robot also stops before a floor edge.",
+        open: "How the robot should get down from a kerb by itself is still to be decided.",
       },
       {
         title: "With the body lowered, the lasers saw the floor as an obstacle",
@@ -356,23 +329,49 @@ export const studies = [
         open: "Real lasers on a real floor may read differently.",
       },
       {
-        title: "Two simulators disagree on the kerb climb",
+        title: "Asked to turn 90°, it turned 16°",
         evidence: "simulated",
         problem:
-          "In one simulator the robot climbs a 150 mm kerb in about 6 seconds. In the other, the front wheels stall " +
-          "against the kerb at the motors' current limit.",
-        change:
-          "I kept both results instead of tuning one to match the other. The likely cause is the motor's push being close " +
-          "to what the front wheel needs, but that isn't proven.",
-        open: "Only a real kerb will settle it.",
+          "The software chose between turning on the spot and driving in a curve by looking at the measured speed. Near zero that " +
+          "number is mostly noise, so it kept changing its mind.",
+        change: "It now decides from what the driver asked for, not from the measurement.",
+        open: "Tyre grip while turning is assumed.",
       },
       {
-        title: "Reliability won over the weight targets",
-        evidence: "calculated",
-        problem: "Cut-outs saved 293 g, but the 7.5 kg target was missed, and a later 9.1 kg target was withdrawn.",
+        title: "At full speed, the turn disappeared",
+        evidence: "simulated",
+        problem:
+          "In two modes the speed limit was applied after the left and right wheels' speed controllers. Both sides hit the same ceiling, " +
+          "so the difference that makes the robot turn was lost.",
+        change: "The limit now comes first and slows both sides in proportion. The turn survives.",
+        open: "Not tried on a real robot.",
+      },
+      {
+        title: "A dead laser meant \"nothing ahead\"",
+        evidence: "simulated",
+        problem:
+          "When a laser died while driving, the software took its silence for a clear path. The robot drove into a wall with no warning.",
         change:
-          "Reliability came first. At the 2 December revision it is 11.69 kg, because the pivot fixes and the cables added weight.",
-        open: "This is a calculated mass from CAD and allowances. Nothing has been weighed.",
+          "Every reading now has an age. After 0.25 s without a believable one, the robot stops, names the laser and waits for a person.",
+        open: "0.25 s is my choice, not a measured need.",
+      },
+      {
+        title: "Small stones read as a 31° tilt",
+        evidence: "simulated",
+        problem:
+          "The body leaned 2.5°, but the tilt guard stopped the robot. It averaged the size of the tilt, which is never negative, so shocks from " +
+          "opposite sides added up instead of cancelling.",
+        change: "The signal is now averaged first and turned into an angle afterwards. The safety limits didn't move.",
+        open: "One of the eight stone layouts still gives a false warning.",
+      },
+      {
+        title: "The sensor maker's own software could freeze the robot",
+        evidence: "simulated",
+        problem:
+          "The driver supplied for the new floor sensors had three waiting loops with no way out. If a sensor stopped answering, the robot's " +
+          "controller would have waited forever.",
+        change: "Each wait now gives up and reports the sensor as missing. My changes are listed beside the maker's licence.",
+        open: "Tested only against simulated sensors. No real one has been connected.",
       },
     ],
   },
@@ -396,6 +395,10 @@ export const lessons = [
     later: "The rule became both load models, plus sideways pushes.",
   },
   {
+    first: "A dead laser was read as a clear path.",
+    later: "The floor sensors were designed the other way round: silent, frozen or covered means stop.",
+  },
+  {
     first: "The wiring weight was a round guess.",
     later: "It is now worked out from every cable's length, and the parts were checked again with it.",
   },
@@ -415,6 +418,6 @@ export const working = {
     "No hardware yet. I work with a laptop, computer models and published part data, so the checks are only as " +
       "good as the assumptions behind them.",
     "Weight, friction, motor heat, bearing play and ground contact all need a real part to measure.",
-    "Design files aren't released. The pictures and decisions are.",
+    "Explorer 6's drawing scripts, software, decisions and test results are public. The steel kit's design files aren't released.",
   ],
 };

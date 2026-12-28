@@ -118,6 +118,50 @@ export function EndpointFigure() {
   );
 }
 
+// What the floor sensor gets back at a ramp top and at a stair. Same picture until the robot is close.
+export function EdgeFigure() {
+  const robot = (x) => (
+    <g>
+      <rect x={x} y="86" width="74" height="28" rx="5" fill="var(--paper-2)" stroke={C.ink} strokeWidth="1.6" />
+      <circle cx={x + 16} cy="126" r="14" fill={C.ink} />
+      <circle cx={x + 58} cy="126" r="14" fill={C.ink} />
+    </g>
+  );
+  const rays = (x) => (
+    <g stroke={C.teal} strokeWidth="2" fill="none">
+      <line x1={x + 74} y1="96" x2={x + 96} y2="140" />
+      <line x1={x + 74} y1="96" x2={x + 122} y2="140" />
+      <line x1={x + 74} y1="96" x2={x + 205} y2="152" stroke={C.fail} strokeDasharray="6 5" />
+    </g>
+  );
+  return (
+    <figure className="evidence-figure rnd-figure rnd-edge">
+      <svg viewBox="0 0 640 262" role="img" aria-labelledby="rnd-edge-t rnd-edge-d">
+        <title id="rnd-edge-t">A ramp top and a stair, as the floor sensor sees them</title>
+        <desc id="rnd-edge-d">
+          Two side views. On the left the floor bends down into a ramp, on the right it ends at a stair. In both, the near beams
+          find floor and the far beam finds nothing, so from a distance the two look the same.
+        </desc>
+        {text(150, 28, "Top of a ramp", { fontWeight: 600, fontSize: 19 })}
+        {text(480, 28, "Top of a stair", { fontWeight: 600, fontSize: 19 })}
+        <path d="M10 140 H162 L300 190" fill="none" stroke={C.ink} strokeWidth="3" />
+        <path d="M340 140 H492 V206 H630" fill="none" stroke={C.ink} strokeWidth="3" />
+        {robot(24)}
+        {robot(354)}
+        {rays(24)}
+        {rays(354)}
+        {text(238, 118, "nothing", { fill: C.fail, fontSize: 16 })}
+        {text(568, 118, "nothing", { fill: C.fail, fontSize: 16 })}
+        {text(320, 244, "From here both read the same: near floor, then nothing.", { fontSize: 17 })}
+      </svg>
+      <figcaption>
+        My diagram, not to scale. In the simulator the software was unsure from about 245 mm before a real edge, and sure at
+        about 97 mm.
+      </figcaption>
+    </figure>
+  );
+}
+
 export function AnnotatedPicture({ image, points }) {
   return (
     <figure className="evidence-figure rnd-annotated">
