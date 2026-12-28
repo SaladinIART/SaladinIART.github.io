@@ -209,7 +209,7 @@ function AssemblyChange({ item }) {
                 <li key={text}>{text}</li>
               ))}
             </ol>
-            <p>{item.layout === "wide" ? "CAD pictures, left side of the robot." : "Cut through the CAD, seen from the front."} Not photos.</p>
+            <p>{item.layout === "wide" ? "CAD pictures, left side of the robot. Plates that seem to overlap are bolted flat against each other; the screws aren't drawn." : "Cut through the CAD, seen from the front."} Not photos.</p>
           </figcaption>
         </figure>
       )}

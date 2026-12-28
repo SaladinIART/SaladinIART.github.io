@@ -216,13 +216,14 @@ export const decisions = [
     choice: "I accepted both, wrote down by how much, and left the rule itself unchanged.",
     options: [
       { name: "Strengthen both parts", verdict: "Cleaner on paper. It adds weight at the arms, just after the pivots had been redesigned to carry the last increase." },
-      { name: "Relax the rule until they pass", verdict: "Rejected. A limit that moves whenever something fails isn't a limit." },
+      { name: "Relax the rule until they pass", verdict: "Rejected. This limit protects the metal itself. Moving it would make the sums pass without making either part stronger." },
       { name: "Accept them as a written exception", verdict: "Chosen. Both stay below the stress that would bend them.", chosen: true },
     ],
     why:
       "The sideways push is an assumed worst case on top of an assumed shock of three times the robot's weight. The rear arm " +
       "reaches 1.45 times the allowed stress and the bogie plate 1.29 times. Since the allowed stress is half the yield " +
-      "strength, they could take roughly 1.4 and 1.5 times that load before they bend. That's less reserve than I like, but it is reserve.",
+      "strength, they could take roughly 1.4 and 1.5 times that load before they bend. That's less reserve than I like, but it is reserve. " +
+      "I did replace a different limit for the arms, the one on bending, because I could check the gaps it stood for. The stress limit isn't a stand-in for anything, so it stays.",
     result: "The exception is on record with its numbers, and it isn't hidden behind a page of passed checks.",
     cost:
       "Less room for what I haven't calculated: fatigue, a bad hole, or a harder knock. The check was also last run at " +
