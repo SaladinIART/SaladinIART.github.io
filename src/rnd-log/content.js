@@ -8,6 +8,7 @@
 // 8 Dec 2026 (PR 24). Simulated numbers carry the "simulated" label.
 // Owner approved the update of 28 Dec 2026 (from salbotics-explorer f40dac0, v1.1): decisions.js, assembly.js, status, history,
 // entries, limits. Each decision links to its proof in the public repository.
+// Map pack added on 28 Dec 2026, from salbotics-explorer 1f8de27: decision 9, status, history, two entries.
 
 import explorer6Cad from "./img/explorer6-cad.webp";
 import kitCad from "./img/steel-robot-kit-cad.webp";
@@ -45,7 +46,8 @@ export const status = [
     date: "Started 15 Nov 2026 · As of 28 Dec 2026",
     line:
       "Now a teaching robot, for polytechnic and university students. Version 1.1 stops for low things, floor edges and walls " +
-      "behind it, in the simulator. The drawings, software and test results are public. Nothing is built.",
+      "behind it, in the simulator. An optional lidar module that draws maps is designed too, and also only simulated. The drawings, " +
+      "software and test results are public. Nothing is built.",
     next: "One motor and one wheel on a bench: measure torque, current and heat.",
   },
 ];
@@ -260,7 +262,7 @@ export const studies = [
       { date: "16 Dec", text: "The external drive failed. The project was rebuilt from its online copy, without the second simulator." },
       { date: "25 Dec", text: "Rebuild finished. A review found ten gaps in the software, its tests and its set-up steps. Nine were closed. The robot got a clear job: teaching. Three simulator lessons written." },
       { date: "27 Dec", text: "Version 1.1: four floor sensors chosen, placed in the CAD and tested in the simulator with the robot's own software. 11.98 kg." },
-      { date: "28 Dec", text: "Learners will drive only in the flat-floor mode, because the other modes only warn about a foot." },
+      { date: "28 Dec", text: "Learners will drive only in the flat-floor mode, because the other modes only warn about a foot. An optional lidar module designed, and its live map tested in the simulator." },
     ],
     next:
       "One motor, one driver and one wheel on a bench. Torque, current and five minutes of heat, because almost every other " +
@@ -372,6 +374,25 @@ export const studies = [
           "controller would have waited forever.",
         change: "Each wait now gives up and reports the sensor as missing. My changes are listed beside the maker's licence.",
         open: "Tested only against simulated sensors. No real one has been connected.",
+      },
+      {
+        title: "Four metres wrong, and sure of it",
+        evidence: "simulated",
+        problem:
+          "I lifted the simulated robot just after it had started a map, and put it down elsewhere. It drew the new place over the old one and " +
+          "still showed its position as certain. So little was mapped that nothing contradicted it.",
+        change:
+          "A sudden drop in how well the readings fit now counts as being lifted. In 180 more lifts, it was never wrong and sure at the same time.",
+        open: "The simulator moves the robot in an instant. Carrying it away slowly and level isn't tested.",
+      },
+      {
+        title: "Driving past a wall, it said it was stuck",
+        evidence: "simulated",
+        problem:
+          "In 16 of 28 drives past walls and furniture, the robot stopped although it was moving normally. Two of the three front lasers look 45° " +
+          "sideways. Along a wall their distance stays the same, which looked like no progress.",
+        change: "Only the laser that looks straight ahead now decides. In 73 drives there was no false stop.",
+        open: "If the wheels spin with something only at the robot's side, it no longer notices.",
       },
     ],
   },

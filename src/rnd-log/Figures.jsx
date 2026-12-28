@@ -1,4 +1,6 @@
 // Original diagrams for the R&D Log, drawn from the numbers in content.js.
+import mapLive from "./img/e6-map-live.webp";
+import mapModule from "./img/e6-map-module.webp";
 
 const C = {
   ink: "var(--navy)",
@@ -185,6 +187,38 @@ export function AnnotatedPicture({ image, points }) {
           ))}
         </ol>
         <p>{image.caption}</p>
+      </figcaption>
+    </figure>
+  );
+}
+
+// The live map from the simulator, and the module in the CAD.
+export function MapFigure() {
+  const views = [
+    {
+      src: mapLive, width: 804, height: 626, label: "The map it draws, simulated",
+      alt: "Map of a simulated flat: black walls, white floor, grey where it hasn't looked. A blue path ends at an arrow, and an orange path runs beside it.",
+    },
+    {
+      src: mapModule, width: 1000, height: 660, label: "The module, in the CAD",
+      alt: "CAD picture of the six-wheel robot with a small orange housing on its deck and a dark round lidar on top.",
+    },
+  ];
+  return (
+    <figure className="evidence-figure rnd-figure rnd-assembly">
+      <div className="rnd-views rnd-views-wide">
+        {views.map((view) => (
+          <div className="rnd-view" key={view.label}>
+            <p>{view.label}</p>
+            <div className="rnd-picture">
+              <img src={view.src} alt={view.alt} width={view.width} height={view.height} loading="lazy" decoding="async" />
+            </div>
+          </div>
+        ))}
+      </div>
+      <figcaption>
+        Blue is the robot's path by the map, orange its path by the wheels alone. Red dots are the lidar's last look around. The flat is made
+        up. In the CAD picture, the module is the small orange box with the dark lidar on top. Not photos.
       </figcaption>
     </figure>
   );
