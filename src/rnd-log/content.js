@@ -9,7 +9,7 @@
 // Owner approved the update of 28 Dec 2026 (from salbotics-explorer f40dac0, v1.1): decisions.js, assembly.js, status, history,
 // entries, limits. Each decision links to its proof in the public repository.
 // Map pack added on 28 Dec 2026, from salbotics-explorer 1f8de27: decision 9, status, history, two entries.
-// CAD corrections of the same evening: assembly.js "clash", history, one lesson.
+// CAD corrections of the same evening: assembly.js "clash", history, one lesson. Owner approved both on 29 Dec 2026.
 
 import explorer6Cad from "./img/explorer6-cad.webp";
 import kitCad from "./img/steel-robot-kit-cad.webp";

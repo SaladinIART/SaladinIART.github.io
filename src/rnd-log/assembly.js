@@ -3,7 +3,7 @@
 // The pictures come from the project's own CAD. The older versions were rebuilt on 28 Dec 2026 from the public repository's history
 // (25 Nov eb1778f, 29 Nov e3c9f50, 30 Nov 4ac1047) and drawn with the same cut and the same view as 941af54. Every number is in
 // docs/DECISIONS.md, E6_TECHNICAL_REPORT.md, rover2_fea.json or rover2_pivot.json. All calculated: nothing is built.
-// "clash" (28 Dec 2026, evening, waiting for the owner's approval): product/rover/E6_MANUFACTURING.md and E6_MAKE_OR_BUY.md, at FIX_COMMIT.
+// "clash" (28 Dec 2026, evening; owner approved on 29 Dec 2026): product/rover/E6_MANUFACTURING.md and E6_MAKE_OR_BUY.md, at FIX_COMMIT.
 import armsBefore from "./img/e6-arms-nov25.webp";
 import armsNow from "./img/e6-arms-now.webp";
 import cornerBefore from "./img/e6-corner-nov25.webp";
