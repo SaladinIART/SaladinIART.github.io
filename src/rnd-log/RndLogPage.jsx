@@ -1,10 +1,12 @@
 import { Link } from "react-router";
 import { readableNotes } from "../notes";
 import { evidenceLabels, intro, leadCards, lessons, status, studies, working } from "./content";
-import { AnnotatedPicture, BearingFigure, EndpointFigure } from "./Figures";
+import { assembly, assemblyIntro } from "./assembly";
+import { decisions, decisionsIntro, repoLink } from "./decisions";
+import { AnnotatedPicture, BearingFigure, EdgeFigure, EndpointFigure } from "./Figures";
 import { RND_LOG_PUBLISHED } from "./meta";
 
-const figures = { bearing: BearingFigure, endpoint: EndpointFigure };
+const figures = { bearing: BearingFigure, edge: EdgeFigure, endpoint: EndpointFigure };
 
 function Evidence({ kind }) {
   return (
@@ -80,6 +82,187 @@ function Entry({ entry }) {
   );
 }
 
+function Proof({ links }) {
+  return (
+    <p className="rnd-proof">
+      <strong>See the evidence:</strong>{" "}
+      {links.map((link, index) => (
+        <span key={link.href}>
+          {index > 0 && " · "}
+          <a href={link.href}>{link.label}</a>
+        </span>
+      ))}
+    </p>
+  );
+}
+
+function Decision({ item, number }) {
+  const Figure = item.figure && figures[item.figure];
+  const parts = [
+    ["Why I chose it", item.why],
+    ["What happened", item.result],
+    ["What it cost", item.cost],
+    ["What would reopen it", item.reopen],
+  ];
+  return (
+    <li className="rnd-decision" id={`decision-${item.id}`}>
+      <p className="rnd-meta">
+        <span>
+          Decision {number} · {item.date}
+        </span>
+        <Evidence kind={item.evidence} />
+      </p>
+      <h4>{item.title}</h4>
+      <dl className="rnd-blocks">
+        <div>
+          <dt>The conflict</dt>
+          <dd>{item.conflict}</dd>
+        </div>
+        <div>
+          <dt>What I chose</dt>
+          <dd>{item.choice}</dd>
+        </div>
+      </dl>
+      {Figure && <Figure />}
+      <details className="rnd-reasoning">
+        <summary>
+          The options, the reasons and the result<span className="visually-hidden">: {item.title}</span>
+        </summary>
+        <h5>Options I weighed</h5>
+        <ul className="rnd-options">
+          {item.options.map((option) => (
+            <li key={option.name} className={option.chosen ? "is-chosen" : undefined}>
+              <strong>{option.name}</strong>
+              <span>{option.verdict}</span>
+            </li>
+          ))}
+        </ul>
+        <dl className="rnd-blocks">
+          {parts.map(([k, v]) => (
+            <div key={k}>
+              <dt>{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </details>
+      <p className="rnd-lesson">
+        <strong>Worth remembering:</strong> {item.lesson}
+      </p>
+      <Proof links={item.proof} />
+    </li>
+  );
+}
+
+function Decisions() {
+  return (
+    <>
+      <h3 className="rnd-sub" id="explorer-6-decisions">
+        Decisions that pulled both ways
+      </h3>
+      <p className="rnd-decisions-intro">
+        {decisionsIntro} The full record is public: <a href={repoLink.href}>{repoLink.label}</a>.
+      </p>
+      <ol className="rnd-decisions">
+        {decisions.map((item, index) => (
+          <Decision item={item} number={index + 1} key={item.id} />
+        ))}
+      </ol>
+    </>
+  );
+}
+
+function AssemblyChange({ item }) {
+  const blocks = [
+    ["What didn't work", item.failed],
+    ["Why", item.why],
+    ["What I tried first", item.tried],
+    ["What I changed", item.changed],
+    ["To be open about it", item.honest],
+  ].filter(([, text]) => text);
+  return (
+    <article className="rnd-decision" id={`assembly-${item.id}`}>
+      <p className="rnd-meta">
+        <Evidence kind={item.evidence} />
+      </p>
+      <h4>{item.title}</h4>
+      {item.views && (
+        <figure className="evidence-figure rnd-figure rnd-assembly">
+          <div className={`rnd-views rnd-views-${item.layout}`}>
+            {item.views.map((view) => (
+              <div className="rnd-view" key={view.label}>
+                <p>{view.label}</p>
+                <div className="rnd-picture">
+                  <img src={view.src} alt={view.alt} width={view.width} height={view.height} loading="lazy" decoding="async" />
+                  {view.dots.map(([number, x, y]) => (
+                    <span className="rnd-dot" aria-hidden="true" key={number} style={{ left: `${x}%`, top: `${y}%` }}>
+                      {number}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+          <figcaption>
+            <ol className="rnd-legend">
+              {item.legend.map((text) => (
+                <li key={text}>{text}</li>
+              ))}
+            </ol>
+            <p>{item.layout === "wide" ? "CAD pictures, left side of the robot." : "Cut through the CAD, seen from the front."} Not photos.</p>
+          </figcaption>
+        </figure>
+      )}
+      <dl className="rnd-blocks">
+        {blocks.map(([k, v]) => (
+          <div key={k}>
+            <dt>{k}</dt>
+            <dd>{v}</dd>
+          </div>
+        ))}
+      </dl>
+      {item.table && (
+        <table className="rnd-fixes">
+          <thead>
+            <tr>
+              <th scope="col">Found</th>
+              <th scope="col">Changed</th>
+            </tr>
+          </thead>
+          <tbody>
+            {item.table.map(([found, changed]) => (
+              <tr key={found}>
+                <td>{found}</td>
+                <td>{changed}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      <p className="rnd-lesson">
+        <strong>Worth remembering:</strong> {item.lesson}
+      </p>
+      <Proof links={item.proof} />
+    </article>
+  );
+}
+
+function Assembly() {
+  return (
+    <>
+      <h3 className="rnd-sub" id="explorer-6-assembly">
+        How the assembly changed
+      </h3>
+      <p className="rnd-decisions-intro">{assemblyIntro}</p>
+      <div className="rnd-decisions">
+        {assembly.map((item) => (
+          <AssemblyChange item={item} key={item.id} />
+        ))}
+      </div>
+    </>
+  );
+}
+
 function Study({ study }) {
   return (
     <section id={study.id} aria-labelledby={`${study.id}-title`}>
@@ -104,6 +287,8 @@ function Study({ study }) {
             </div>
           </dl>
         </div>
+        {study.id === "explorer-6" && <Decisions />}
+        {study.id === "explorer-6" && <Assembly />}
         {study.history && (
           <>
             <h3 className="rnd-sub">How it got here</h3>
