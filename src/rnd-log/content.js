@@ -9,6 +9,7 @@
 // Owner approved the update of 28 Dec 2026 (from salbotics-explorer f40dac0, v1.1): decisions.js, assembly.js, status, history,
 // entries, limits. Each decision links to its proof in the public repository.
 // Map pack added on 28 Dec 2026, from salbotics-explorer 1f8de27: decision 9, status, history, two entries.
+// CAD corrections of the same evening: assembly.js "clash", history, one lesson.
 
 import explorer6Cad from "./img/explorer6-cad.webp";
 import kitCad from "./img/steel-robot-kit-cad.webp";
@@ -262,7 +263,7 @@ export const studies = [
       { date: "16 Dec", text: "The external drive failed. The project was rebuilt from its online copy, without the second simulator." },
       { date: "25 Dec", text: "Rebuild finished. A review found ten gaps in the software, its tests and its set-up steps. Nine were closed. The robot got a clear job: teaching. Three simulator lessons written." },
       { date: "27 Dec", text: "Version 1.1: four floor sensors chosen, placed in the CAD and tested in the simulator with the robot's own software. 11.98 kg." },
-      { date: "28 Dec", text: "Learners will drive only in the flat-floor mode, because the other modes only warn about a foot. An optional lidar module designed, and its live map tested in the simulator." },
+      { date: "28 Dec", text: "Learners will drive only in the flat-floor mode, because the other modes only warn about a foot. An optional lidar module designed, and its live map tested in the simulator. A stricter check of the CAD found six mistakes, all corrected." },
     ],
     next:
       "One motor, one driver and one wheel on a bench. Torque, current and five minutes of heat, because almost every other " +
@@ -410,6 +411,10 @@ export const lessons = [
   {
     first: "A socket tool clash in the CAD was excused as a bench job, but the CAD of the bench assembly clashed too.",
     later: "The excuse was withdrawn, the bolts moved 0.5 mm, and every similar case was checked again.",
+  },
+  {
+    first: "The clash check skipped parts bolted to the same arm, and two of them overlapped.",
+    later: "Every pair of parts is now compared, each time the CAD is built.",
   },
   {
     first: "A bearing redesign used the smaller load model, and failed.",

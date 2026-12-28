@@ -3,6 +3,7 @@
 // The pictures come from the project's own CAD. The older versions were rebuilt on 28 Dec 2026 from the public repository's history
 // (25 Nov eb1778f, 29 Nov e3c9f50, 30 Nov 4ac1047) and drawn with the same cut and the same view as 941af54. Every number is in
 // docs/DECISIONS.md, E6_TECHNICAL_REPORT.md, rover2_fea.json or rover2_pivot.json. All calculated: nothing is built.
+// "clash" (28 Dec 2026, evening, waiting for the owner's approval): product/rover/E6_MANUFACTURING.md and E6_MAKE_OR_BUY.md, at FIX_COMMIT.
 import armsBefore from "./img/e6-arms-nov25.webp";
 import armsNow from "./img/e6-arms-now.webp";
 import cornerBefore from "./img/e6-corner-nov25.webp";
@@ -11,12 +12,18 @@ import pivot1 from "./img/e6-pivot-nov25.webp";
 import pivot2 from "./img/e6-pivot-nov29.webp";
 import pivot3 from "./img/e6-pivot-nov30.webp";
 import pivot4 from "./img/e6-pivot-now.webp";
+import barAfter from "./img/e6-bar-after.webp";
+import barBefore from "./img/e6-bar-before.webp";
+import capAfter from "./img/e6-cap-after.webp";
+import capBefore from "./img/e6-cap-before.webp";
 import { fileLink } from "./decisions";
 
+const FIX_COMMIT = "1ac6719";
+const fixLink = (path) => `https://github.com/SaladinIART/salbotics-explorer/blob/${FIX_COMMIT}/${path}`;
 const decision = (anchor) => fileLink(`docs/DECISIONS.md#${anchor}`);
 
 export const assemblyIntro =
-  "Three parts of the robot didn't work the way I first drew them, and one check found screws that couldn't be fitted. The older " +
+  "Three parts of the robot didn't work the way I first drew them, and two checks found screws and parts that couldn't be fitted. The older " +
   "versions below are redrawn from the project's saved CAD, from the same angle as today's design, so the change is easy to see.";
 
 export const assembly = [
@@ -170,6 +177,60 @@ export const assembly = [
     proof: [
       { label: "The build order and how parts are located", href: fileLink("product/rover/E6_ASSEMBLY_DATUMS.md") },
       { label: "The hardware list", href: fileLink("product/rover/E6_HARDWARE.md") },
+    ],
+  },
+  {
+    id: "clash",
+    title: "The clash check passed. Two parts were still in the same place.",
+    evidence: "cad-checked",
+    layout: "wide",
+    views: [
+      {
+        src: capBefore, width: 1020, height: 624, label: "Sensor cap, before",
+        alt: "Cut through the bogie pivot: the base of the printed cap overlaps the outer ball bearing, marked in red.",
+        dots: [],
+      },
+      {
+        src: capAfter, width: 1020, height: 624, label: "Sensor cap, after",
+        alt: "The same cut: the cap's base is hollowed out over the bearing, with a small gap.",
+        dots: [],
+      },
+      {
+        src: barBefore, width: 1020, height: 597, label: "Balance bar bolt, before",
+        alt: "Cut through the balance bar's pivot bolt: it goes through solid metal in the deck and bracket, and through the cap's roof, marked in red.",
+        dots: [],
+      },
+      {
+        src: barAfter, width: 1020, height: 597, label: "Balance bar bolt, after",
+        alt: "The same cut: a hole in the deck, a thread in the bracket, and a taller cap with room for the magnet and the sensor board.",
+        dots: [],
+      },
+    ],
+    legend: ["Red: two parts in the same place.", "Orange: printed sensor caps. Blue: the bearings, and the balance bar."],
+    note: "Cuts through the CAD.",
+    failed:
+      "My clash check moves the arms through 315 positions, and it found nothing. Then I compared every part with every other part, once, at rest. A " +
+      "printed cap ran 1 mm into a bearing, on both sides. A pivot bolt went through solid metal: I had never drawn its holes.",
+    why:
+      "The check compared only parts that move against each other. The cap and the bearing sit on the same arm, so they were never compared. For the " +
+      "bolt, I had told the check to ignore a bolt inside its own parts. That also hid that the holes were missing.",
+    table: [
+      ["The cap ran into the bearing, after I had moved the bearing for strength.", "The cap is hollowed out over it."],
+      ["No hole in the deck for the balance bar's bolt.", "A hole, also in the cutting file."],
+      ["The bracket had no holes and was in no cutting file.", "Five threads, and its own file."],
+      ["The bolt stood in the roof of its sensor cap.", "A taller cap that follows the bolt."],
+      ["The body tray's 3D shape was invalid.", "Repaired, with the same volume."],
+      ["66 countersunk screws, but no countersinks.", "Cut in the CAD and marked in the cutting files."],
+    ],
+    changed: "Every pair of parts is now compared each time the CAD is built, and the build fails if two of them overlap without a stated reason.",
+    honest:
+      "Finding these took half a minute of computing. I had relied on the larger check for weeks. And one risk is still open: the 7 mm plate that carries " +
+      "each wheel may be bent too tightly. A supplier's table asks for a radius of about 10.5 mm, and I drew 7. A workshop has to answer that before " +
+      "any metal is cut.",
+    lesson: "A check only finds what it looks at. Ask what it skips before you trust it.",
+    proof: [
+      { label: "Each problem, before and after", href: fixLink("product/rover/E6_MANUFACTURING.md") },
+      { label: "Which process for which part, and what to buy", href: fixLink("product/rover/E6_MAKE_OR_BUY.md") },
     ],
   },
 ];
