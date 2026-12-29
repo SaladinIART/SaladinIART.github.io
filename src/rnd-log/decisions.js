@@ -7,10 +7,12 @@
 
 const EVIDENCE_COMMIT = "f40dac0";
 const MAP_COMMIT = "1f8de27";
+const ESTOP_COMMIT = "dac498c"; // the e-stop numbers of 29 Dec 2026
 const repo = "https://github.com/SaladinIART/salbotics-explorer";
 export const fileLink = (path) => `${repo}/blob/${EVIDENCE_COMMIT}/${path}`;
 const mapLink = (path) => `${repo}/blob/${MAP_COMMIT}/${path}`;
 const rover = (path) => fileLink(`product/rover/${path}`);
+const estopLink = (path) => `${repo}/blob/${ESTOP_COMMIT}/product/rover/${path}`;
 
 export const repoLink = { label: "Explorer 6 on GitHub", href: repo };
 
@@ -104,7 +106,7 @@ export const decisions = [
       "problem to where it can be controlled: use the normal stop first, because that one brakes and holds. Nobody stands " +
       "below the robot, a safety rope holds it from above, and a supervisor walks beside it.",
     result:
-      "With its power cut on a 20° slope, the simulated robot rolls 413 mm in the first second and passes 2 m/s within 3 m. I " +
+      "With its power cut on a 20° slope, the simulated robot rolls 408 mm in the first second and passes 2 m/s within 3 m. I " +
       "had written down that rolling further than the robot's own length would reopen this decision. It does, so it is open.",
     cost: "This is the most serious open problem in the design. Rules depend on people, and people forget.",
     reopen:
@@ -112,9 +114,9 @@ export const decisions = [
       "motors do, instead of trying to add one afterwards.",
     lesson: "\"Stopped\" and \"held\" are two different things. Ask what the machine does in the second after the power is gone.",
     proof: [
-      { label: "The brake study, with real brakes compared", href: rover("E6_BRAKE_STUDY.md") },
-      { label: "Every slope and stopping result", href: rover("E6_SIM_CHECKS.md") },
-      { label: "The hazard list", href: rover("E6_SAFETY.md") },
+      { label: "The brake study, with real brakes compared", href: estopLink("E6_BRAKE_STUDY.md") },
+      { label: "Every slope and stopping result", href: estopLink("E6_SIM_CHECKS.md") },
+      { label: "The hazard list", href: estopLink("E6_SAFETY.md") },
     ],
   },
   {
