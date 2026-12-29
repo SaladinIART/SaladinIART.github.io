@@ -74,7 +74,7 @@ export const decisions = [
       "slope is what the gearbox can carry continuously. I would rather have a heavy robot than one that wears out its gears " +
       "to meet a number I chose before I knew the loads.",
     result:
-      "The target was 7.5 kg. The design is now 11.98 kg, about 60 % over. Most of the later growth was honest: bearings, " +
+      "The target was 7.5 kg. The design is now 12.04 kg, about 60 % over. Most of the later growth was honest: bearings, " +
       "hubs and cables that the early sums had guessed too low.",
     cost:
       "Margin, everywhere. The clearest case is the kerb: at the driver's current limit a front wheel can lift about 21.5 N up a " +
@@ -106,7 +106,7 @@ export const decisions = [
       "problem to where it can be controlled: use the normal stop first, because that one brakes and holds. Nobody stands " +
       "below the robot, a safety rope holds it from above, and a supervisor walks beside it.",
     result:
-      "With its power cut on a 20° slope, the simulated robot rolls 408 mm in the first second and passes 2 m/s within 3 m. I " +
+      "With its power cut on a 20° slope, the simulated robot rolls 410 mm in the first second and passes 2 m/s within 3 m. I " +
       "had written down that rolling further than the robot's own length would reopen this decision. It does, so it is open.",
     cost: "This is the most serious open problem in the design. Rules depend on people, and people forget.",
     reopen:

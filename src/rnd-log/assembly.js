@@ -16,14 +16,18 @@ import barAfter from "./img/e6-bar-after.webp";
 import barBefore from "./img/e6-bar-before.webp";
 import capAfter from "./img/e6-cap-after.webp";
 import capBefore from "./img/e6-cap-before.webp";
+import servoAfter from "./img/e6-servo-after.webp";
+import servoBefore from "./img/e6-servo-before.webp";
 import { fileLink } from "./decisions";
 
 const FIX_COMMIT = "38b9189";
 const fixLink = (path) => `https://github.com/SaladinIART/salbotics-explorer/blob/${FIX_COMMIT}/${path}`;
+const CLAMP_COMMIT = "420f0b6236ca74c451beab904fb57bc4ab8771d4"; // the steering clamp, 29 Dec 2026
+const clampLink = (path) => `https://github.com/SaladinIART/salbotics-explorer/blob/${CLAMP_COMMIT}/${path}`;
 const decision = (anchor) => fileLink(`docs/DECISIONS.md#${anchor}`);
 
 export const assemblyIntro =
-  "Three parts of the robot didn't work the way I first drew them, and two checks found screws and parts that couldn't be fitted. The older " +
+  "Four parts of the robot didn't work the way I first drew them, and two checks found screws and parts that couldn't be fitted. The older " +
   "versions below are redrawn from the project's saved CAD, from the same angle as today's design, so the change is easy to see.";
 
 export const assembly = [
@@ -231,6 +235,44 @@ export const assembly = [
     proof: [
       { label: "Each problem, before and after", href: fixLink("product/rover/E6_MANUFACTURING.md") },
       { label: "Which process for which part, and what to buy", href: fixLink("product/rover/E6_MAKE_OR_BUY.md") },
+    ],
+  },
+  {
+    id: "servo",
+    title: "The steering servo was holding nothing",
+    evidence: "calculated",
+    layout: "wide",
+    views: [
+      {
+        src: servoBefore, width: 1020, height: 497, label: "Servo arm, before",
+        alt: "Cut through a steering corner: the servo arm ends where the servo's toothed shaft begins, and its hex tip points into the steering bolt.",
+        dots: [],
+      },
+      {
+        src: servoAfter, width: 1020, height: 497, label: "Servo arm, after",
+        alt: "The same cut: a toothed disc sits on the servo's shaft, and a clamp under it closes around the steering bolt's round head.",
+        dots: [],
+      },
+    ],
+    legend: ["Blue: the part on the servo's shaft.", "Orange: the clamp that grips the steering bolt."],
+    note: "Cuts through the CAD, seen from behind.",
+    failed:
+      "The servo couldn't have turned the wheel. Its arm only touched the end of the toothed shaft, and its hex tip stood where the arm's own screw has to go. " +
+      "All four steering corners had this mistake.",
+    why:
+      "The arm was drawn as a simple shape to hold the space. My checks look for parts that overlap. No check asked whether two parts that must hold each " +
+      "other really do. I saw it when I drew the assembly manual step by step.",
+    tried: "On paper only: a piece of 4 mm hex key between servo and bolt. It's simple, but by calculation it would leave about 2 degrees of play each way, and 4 at worst.",
+    changed:
+      "A bought 25-tooth disc sits on the servo's shaft. A small aluminium clamp is screwed to it and closes around the bolt's round head, like a clamp coupling on a " +
+      "motor shaft. It holds at least 1.7 N·m, and the servo gives 1.08 at most. The wheel can be set straight again by loosening one screw.",
+    honest:
+      "The clamps and their screws add 58 g. That took one main pivot bearing to 1.64 times the strength it needs. My rule is 1.5, but I had asked for 1.65, and I " +
+      "accepted the lower number. Sellers also give different sizes for the same disc, so I have to buy one and measure it before the clamp is made.",
+    lesson: "Checking that parts don't collide isn't enough. Also check that the parts that must grip, do.",
+    proof: [
+      { label: "The mistake and the fix, M7", href: clampLink("product/rover/E6_MANUFACTURING.md#m7-the-servo-arm-gripped-nothing") },
+      { label: "Decisions D-051 and D-052", href: clampLink("docs/DECISIONS.md") },
     ],
   },
 ];

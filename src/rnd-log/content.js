@@ -44,7 +44,7 @@ export const status = [
   {
     project: "Explorer 6",
     anchor: "explorer-6",
-    date: "Started 15 Nov 2026 · As of 28 Dec 2026",
+    date: "Started 15 Nov 2026 · As of 29 Dec 2026",
     line:
       "Now a teaching robot, for polytechnic and university students. Version 1.1 stops for low things, floor edges and walls " +
       "behind it, in the simulator. An optional lidar module that draws maps is designed too, and also only simulated. The drawings, " +
@@ -264,6 +264,7 @@ export const studies = [
       { date: "25 Dec", text: "Rebuild finished. A review found ten gaps in the software, its tests and its set-up steps. Nine were closed. The robot got a clear job: teaching. Three simulator lessons written." },
       { date: "27 Dec", text: "Version 1.1: four floor sensors chosen, placed in the CAD and tested in the simulator with the robot's own software. 11.98 kg." },
       { date: "28 Dec", text: "Learners will drive only in the flat-floor mode, because the other modes only warn about a foot. An optional lidar module designed, and its live map tested in the simulator. A stricter check of the CAD found six mistakes, all corrected." },
+      { date: "29 Dec", text: "A picture manual for the assembly drawn from the CAD. It showed that the steering servos held nothing, so each steering corner got a clamp. 12.04 kg." },
     ],
     next:
       "One motor, one driver and one wheel on a bench. Torque, current and five minutes of heat, because almost every other " +
@@ -313,7 +314,7 @@ export const studies = [
         title: "Driving off a kerb is far harder on the wheels than allowed",
         evidence: "simulated",
         problem:
-          "The parts are checked for loads up to 3 times the robot's weight. Driving down a 150 mm kerb gave 9.2 to 22.7 " +
+          "The parts are checked for loads up to 3 times the robot's weight. Driving down a 150 mm kerb gave 9.2 to 21.8 " +
           "times a wheel's normal load in the model, depending on the speed and how the tyre is modelled.",
         change:
           "The parts stay as they are, because the 3 g rule was meant for bumps, not drops. The rule is now: never drive off a kerb. Since " +
