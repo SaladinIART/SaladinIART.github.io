@@ -3,10 +3,10 @@ import { readableNotes } from "../notes";
 import { evidenceLabels, intro, leadCards, lessons, status, studies, working } from "./content";
 import { assembly, assemblyIntro } from "./assembly";
 import { decisions, decisionsIntro, repoLink } from "./decisions";
-import { AnnotatedPicture, BearingFigure, EdgeFigure, EndpointFigure, MapFigure } from "./Figures";
+import { AnnotatedPicture, BatteryFigure, BearingFigure, EdgeFigure, EndpointFigure, MapFigure } from "./Figures";
 import { RND_LOG_PUBLISHED } from "./meta";
 
-const figures = { bearing: BearingFigure, edge: EdgeFigure, endpoint: EndpointFigure, map: MapFigure };
+const figures = { battery: BatteryFigure, bearing: BearingFigure, edge: EdgeFigure, endpoint: EndpointFigure, map: MapFigure };
 
 function Evidence({ kind }) {
   return (

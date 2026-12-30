@@ -44,12 +44,12 @@ export const status = [
   {
     project: "Explorer 6",
     anchor: "explorer-6",
-    date: "Started 15 Nov 2026 · As of 29 Dec 2026",
+    date: "Started 15 Nov 2026 · As of 30 Dec 2026",
     line:
       "Now a teaching robot, for polytechnic and university students. Version 1.1 stops for low things, floor edges and walls " +
       "behind it, in the simulator. An optional lidar module that draws maps is designed too, and also only simulated. The drawings, " +
       "software and test results are public. Nothing is built.",
-    next: "One motor and one wheel on a bench: measure torque, current and heat.",
+    next: "Measure how well one tyre grips a dry kerb. Then one motor and one wheel on a bench: torque, current and heat.",
   },
 ];
 

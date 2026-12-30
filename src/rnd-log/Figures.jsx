@@ -164,6 +164,53 @@ export function EdgeFigure() {
   );
 }
 
+// The battery tray from above with the three packs, to scale (1.4 px per mm). Tray 124 x 80 mm inside.
+export function BatteryFigure() {
+  const s = 1.4;
+  const x0 = 14;
+  const tray = (y) => <rect x={x0} y={y} width={124 * s} height={80 * s} fill="var(--paper-2)" stroke={C.ink} strokeWidth="2" />;
+  const pack = (x, y, w, h, fill) => (
+    <rect x={x0 + x * s} y={y} width={w * s} height={h * s} rx="4" fill={fill} stroke={C.ink} strokeWidth="1.3" />
+  );
+  const label = (y, name, first, second, firstOk, secondOk) => (
+    <g>
+      {text(236, y + 30, name, { textAnchor: "start", fontWeight: 600, fontSize: 19 })}
+      {text(236, y + 62, first, { textAnchor: "start", fill: firstOk ? C.tealDeep : C.fail })}
+      {text(236, y + 88, second, { textAnchor: "start", fill: secondOk ? C.tealDeep : C.fail })}
+    </g>
+  );
+  return (
+    <figure className="evidence-figure rnd-figure rnd-edge" style={{ maxWidth: "29rem" }}>
+      <svg viewBox="0 0 460 412" role="img" aria-labelledby="rnd-batt-t rnd-batt-d">
+        <title id="rnd-batt-t">Three battery packs in the same tray, seen from above</title>
+        <desc id="rnd-batt-d">
+          The welded pack of six cells fits and has a protection board. The 3000 mAh hobby pack fits beside the controller's own
+          battery but has no protection board. The 5200 mAh hobby pack is about 2 cm longer than the tray.
+        </desc>
+        {tray(14)}
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <g key={i}>{pack(6.5 + i * 18.5, 14 + 7.5 * s, 18.5, 65, C.mist)}</g>
+        ))}
+        {label(14, "Welded, six cells", "Fits", "Protection board", true, true)}
+        {tray(150)}
+        {pack(12, 150 + 2 * s, 100, 32, C.amber)}
+        {pack(23.5, 150 + 37 * s, 77, 41, "var(--paper)")}
+        {text(x0 + 62 * s, 226, "controller's", { fontSize: 15 })}
+        {text(x0 + 62 * s, 244, "battery", { fontSize: 15 })}
+        {label(150, "Hobby, 3000 mAh", "Fits", "No protection board", true, false)}
+        {tray(286)}
+        {pack(2, 286 + 17 * s, 145, 45, C.amber)}
+        <line x1={x0 + 124 * s} x2={x0 + 124 * s} y1="296" y2="388" stroke={C.fail} strokeWidth="3" />
+        {label(286, "Hobby, 5200 mAh", "About 2 cm too long", "No protection board", false, false)}
+      </svg>
+      <figcaption>
+        My diagram, to scale: the battery tray from above. Pack sizes from the seller's pages, tray and cells from the CAD. The
+        welded pack still has to be made, and no pack has been tried in a real tray.
+      </figcaption>
+    </figure>
+  );
+}
+
 export function AnnotatedPicture({ image, points }) {
   return (
     <figure className="evidence-figure rnd-annotated">
