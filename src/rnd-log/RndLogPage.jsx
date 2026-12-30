@@ -5,6 +5,7 @@ import { assembly, assemblyIntro } from "./assembly";
 import { decisions, decisionsIntro, repoLink } from "./decisions";
 import { AnnotatedPicture, BatteryFigure, BearingFigure, EdgeFigure, EndpointFigure, MapFigure } from "./Figures";
 import { RND_LOG_PUBLISHED } from "./meta";
+import { video } from "./video";
 
 const figures = { battery: BatteryFigure, bearing: BearingFigure, edge: EdgeFigure, endpoint: EndpointFigure, map: MapFigure };
 
@@ -263,6 +264,49 @@ function Assembly() {
   );
 }
 
+function SimulatorVideo() {
+  return (
+    <>
+      <h3 className="rnd-sub" id="explorer-6-video">
+        {video.title}
+      </h3>
+      <p className="rnd-decisions-intro">{video.intro}</p>
+      <figure className="evidence-figure rnd-video">
+        <video
+          controls
+          playsInline
+          preload="none"
+          poster={video.poster}
+          width={video.width}
+          height={video.height}
+          aria-label="Simulated Explorer 6 driving, stopping before a low block, climbing a ramp and drawing a map. No sound."
+        >
+          <source src={video.file} type="video/mp4" />
+          <a href={video.file}>Open the video</a>
+        </video>
+        <figcaption>
+          <p className="rnd-meta">
+            <Evidence kind="simulated" />
+            <span>31 Dec 2026. Not a film of a real robot.</span>
+          </p>
+          <ol className="rnd-scenes">
+            {video.scenes.map((scene) => (
+              <li key={scene.at}>
+                <span>{scene.at}</span>
+                <span>{scene.text}</span>
+              </li>
+            ))}
+          </ol>
+          <p className="rnd-missing">
+            <strong>What the video doesn't show:</strong> {video.missing} <a href={video.missingLink.href}>{video.missingLink.label}</a>.
+          </p>
+        </figcaption>
+      </figure>
+      <Proof links={video.proof} />
+    </>
+  );
+}
+
 function Study({ study }) {
   return (
     <section id={study.id} aria-labelledby={`${study.id}-title`}>
@@ -287,6 +331,7 @@ function Study({ study }) {
             </div>
           </dl>
         </div>
+        {study.id === "explorer-6" && <SimulatorVideo />}
         {study.id === "explorer-6" && <Decisions />}
         {study.id === "explorer-6" && <Assembly />}
         {study.history && (

@@ -265,6 +265,7 @@ export const studies = [
       { date: "27 Dec", text: "Version 1.1: four floor sensors chosen, placed in the CAD and tested in the simulator with the robot's own software. 11.98 kg." },
       { date: "28 Dec", text: "Learners will drive only in the flat-floor mode, because the other modes only warn about a foot. An optional lidar module designed, and its live map tested in the simulator. A stricter check of the CAD found six mistakes, all corrected." },
       { date: "29 Dec", text: "A picture manual for the assembly drawn from the CAD. It showed that the steering servos held nothing, so each steering corner got a clamp. 12.04 kg." },
+      { date: "31 Dec", text: "One minute of the simulated robot, on video (above)." },
     ],
     next:
       "One motor, one driver and one wheel on a bench. Torque, current and five minutes of heat, because almost every other " +

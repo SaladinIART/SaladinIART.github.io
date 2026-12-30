@@ -1065,6 +1065,14 @@ footer { border-top: 1px solid var(--line); padding-block: 1.8rem; }
   .rnd-dot { width: 1.3rem; height: 1.3rem; font-size: 0.68rem; }
 }
 
+.rnd-video { margin-top: 1.4rem; max-width: 60rem; overflow: hidden; }
+.rnd-video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #cbd2d6; border-bottom: 1px solid var(--line); }
+.rnd-video figcaption a { display: inline; background: none; border: 0; }
+.rnd-scenes { list-style: none; margin: 0.9rem 0 0; padding: 0; display: grid; gap: 0.45rem; color: var(--ink); }
+.rnd-scenes li { display: grid; grid-template-columns: 2.9rem minmax(0, 1fr); gap: 0.4rem; }
+.rnd-scenes li span:first-child { font-family: var(--mono); font-size: 0.82rem; color: var(--teal-deep); padding-top: 0.1rem; }
+.rnd-missing { margin-top: 0.9rem; padding-top: 0.8rem; border-top: 1px solid var(--line-2); }
+.rnd-missing strong { color: var(--navy); font-weight: 600; }
 .rnd-decisions-intro { margin-top: 0.8rem; max-width: 68ch; line-height: 1.65; color: var(--ink-soft); }
 .rnd-decisions { list-style: none; margin: 1.4rem 0 0; padding: 0; display: grid; gap: 1.4rem; }
 .rnd-decision {
