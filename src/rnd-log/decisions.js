@@ -4,13 +4,16 @@
 // E6_BRAKE_STUDY.md, E6_SIM_CHECKS.md, E6_GAPS.md and docs/DECISIONS.md). Links are pinned to that commit so the text and its
 // proof can't drift apart. Nothing here is measured. No prices.
 // Decision 9, the map pack (28 Dec 2026), has its proof at MAP_COMMIT: E6_MAP_PACK.md, D-049 and sim/out/e6_map_proof.json.
+// Decision 10, the battery (30 Dec 2026), has its proof at BATTERY_COMMIT: E6_BATTERY.md and D-054.
 
 const EVIDENCE_COMMIT = "f40dac0";
 const MAP_COMMIT = "1f8de27";
 const ESTOP_COMMIT = "dac498c"; // the e-stop numbers of 29 Dec 2026
+const BATTERY_COMMIT = "3a9152b";
 const repo = "https://github.com/SaladinIART/salbotics-explorer";
 export const fileLink = (path) => `${repo}/blob/${EVIDENCE_COMMIT}/${path}`;
 const mapLink = (path) => `${repo}/blob/${MAP_COMMIT}/${path}`;
+const batteryLink = (path) => `${repo}/blob/${BATTERY_COMMIT}/${path}`;
 const rover = (path) => fileLink(`product/rover/${path}`);
 const estopLink = (path) => `${repo}/blob/${ESTOP_COMMIT}/product/rover/${path}`;
 
@@ -18,7 +21,7 @@ export const repoLink = { label: "Explorer 6 on GitHub", href: repo };
 
 export const decisionsIntro =
   "Finding a fault is the easy half. The harder half is choosing when two good reasons point in opposite directions, and " +
-  "the information is incomplete. These are the nine choices that shaped Explorer 6. Each one shows what I turned down, " +
+  "the information is incomplete. These are the ten choices that shaped Explorer 6. Each one shows what I turned down, " +
   "what my choice cost, and what would make me reopen it. I made the decisions; AI tools helped with the sums, the " +
   "simulations and the drafts.";
 
@@ -300,6 +303,44 @@ export const decisions = [
     proof: [
       { label: "The map pack, with every result and limit", href: mapLink("product/rover/E6_MAP_PACK.md") },
       { label: "Decision D-049", href: mapLink("docs/DECISIONS.md#d-049-2026-12-28-the-map-pack-an-optional-lidar-module-for-the-kit-owner-grill") },
+    ],
+  },
+  {
+    id: "battery-pack",
+    figure: "battery",
+    date: "27 to 30 Dec 2026",
+    evidence: "calculated",
+    title: "The cheap battery fits. I chose the other one.",
+    conflict:
+      "At the motor drivers' limit, the robot asks 9 A from each cell of its motor battery. The loose cells on my first list are recommended " +
+      "for about 2.5 A, and I found no current rating for the plastic holders they sit in. By its label, a small ready-made hobby pack " +
+      "(LiPo) can give the current. It also fits the tray, and it costs much less than a pack built to order. But this robot will be used by students.",
+    choice:
+      "A pack of six 18650 cells, welded together by a battery shop, with a protection board. The charger watches each group of cells. The type is " +
+      "chosen; nothing is bought.",
+    options: [
+      { name: "Keep the loose cells in holders", verdict: "Rejected. The cells are too weak for this current, and a poor contact gets hot." },
+      { name: "A 3000 mAh hobby pack", verdict: "Rejected for students. It's the cheapest, but it's soft, has no protection board, and runs for only about 3.7 hours." },
+      { name: "A 5200 mAh hobby pack", verdict: "Doesn't fit. It is 145 mm long, and the tray is 124 mm inside." },
+      { name: "A welded pack with a protection board", verdict: "Chosen. It fits, and by calculation it runs for about 6 to 7 hours.", chosen: true },
+    ],
+    why:
+      "The robot's software stops the motors when the battery is low, but the other electronics keep drawing from it. If someone forgets " +
+      "to switch the robot off, a pack without protection is ruined. In a class, somebody will forget. The board cuts the power by itself, and the " +
+      "cells have hard metal cases.",
+    result:
+      "The parts now protect each other in the right order. The fuse is 20 A, which is 10 A for each cell. The cells must be made for at least 15 A " +
+      "and the protection board for 30 A, so the fuse is the weakest part on purpose. In the first design the board and the fuse were both 20 A, and nobody could " +
+      "say which would trip first.",
+    cost:
+      "More money, and a shop has to build it. I don't have a price from one yet.",
+    reopen:
+      "No shop will build a single pack with a datasheet for its cells. Or the protection board cuts the power when the motors brake and push " +
+      "current back. That gets tested on a bench supply first.",
+    lesson: "Choose for the person who forgets, not for the one who knows. And make the fuse the weakest part on purpose.",
+    proof: [
+      { label: "The packs compared, with the currents", href: batteryLink("product/rover/E6_BATTERY.md") },
+      { label: "Decision D-054", href: batteryLink("docs/DECISIONS.md#d-054-2026-12-30-a-welded-18650-motor-pack-and-a-balance-charger-owner") },
     ],
   },
 ];
